@@ -244,6 +244,7 @@ a{color:inherit;text-decoration:none}
   border-radius:14px;
 }
 .files-label{font-size:12px;letter-spacing:.06em;color:#8fd9b6;flex:0 0 auto}
+.files-hint{font-size:11.5px;color:#7f9dc4;letter-spacing:.03em}
 .file-chip{
   display:inline-flex;align-items:center;gap:6px;
   padding:6px 14px;font-size:12.5px;letter-spacing:.02em;
@@ -295,7 +296,9 @@ a{color:inherit;text-decoration:none}
 .mv-bar button.on{color:#04122c;background:linear-gradient(135deg,#5b9bff,#9ad0ff);border-color:transparent}
 .mv-hint{position:absolute;right:14px;bottom:16px;margin:0;font-size:11.5px;color:#8fa8cf;z-index:2}
 
+/* 视频 */
 .video-block{margin:0 0 32px}
+.v-cap{margin:0 0 10px;font-size:12px;letter-spacing:.07em;color:#8fa8cf}
 .video-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .v-tab{
   padding:6px 14px;font-size:12.5px;color:#bcd8ff;cursor:pointer;
@@ -397,10 +400,62 @@ const SITE = {
 };
 
 /* ================= 2. 作业内容 =================
-   工程文件不用配置，自动读 assets/model/{id}.max
-   想加别的文件，才需要写 files 数组
+   顺序即首页显示顺序
+   工程文件自动找 assets/model/{id}.max
 ================================================ */
 const WORKS = [
+  {
+    id: "sword",
+    icon: "🗡️",
+    title: "宝剑",
+    model: "assets/model/sword.glb",
+    desc: "剑柄细节 · 布尔切割 · 材质贴图",
+    videos: [],
+    overview: "宝剑分两部分做：剑柄先做细节，涡轮平滑后形体变得太圆，加了支撑线修正之后才正常；剑身用长方体定出大致轮廓，再用布尔和切割处理结构和缺口，最后整体贴材质。",
+    steps: [
+      {
+        title: "剑柄细节展示",
+        text: "剑柄按参考图做出细节：缠绕的纹路、护手和剑首的厚度用挤出和切角做出来，先保证比例对。",
+        tip: "",
+        images: ["assets/img/sword/1.jpg"]
+      },
+      {
+        title: "涡轮平滑后感觉怪怪的",
+        text: "加上涡轮平滑之后，剑柄变得太圆，棱角全被磨掉了，看起来有点怪。",
+        tip: "",
+        images: ["assets/img/sword/2.jpg"]
+      },
+      {
+        title: "修改后好一点了",
+        text: "在需要保持硬度的边旁边补了支撑线，重新细分之后棱角保住了，整体正常多了。",
+        tip: "",
+        images: ["assets/img/sword/3.jpg"]
+      },
+      {
+        title: "先做剑身的大致部分",
+        text: "剑身先用长方体做出大致的长宽和厚度，先把轮廓定下来，再考虑血槽和刃口。",
+        tip: "",
+        images: ["assets/img/sword/4-1.jpg", "assets/img/sword/4-2.jpg"]
+      },
+      {
+        title: "用了布尔和切割",
+        text: "剑身上的结构和缺口用布尔运算切出来，再用切割工具修整边缘，把多余的面删掉。",
+        tip: "",
+        images: [
+          "assets/img/sword/5-1.jpg",
+          "assets/img/sword/5-2.jpg",
+          "assets/img/sword/5-3.jpg"
+        ]
+      },
+      {
+        title: "完成后给材质上贴图",
+        text: "剑身和剑柄分别上材质，贴上金属和纹路贴图，宝剑完成。",
+        tip: "",
+        images: ["assets/img/sword/6-1.jpg", "assets/img/sword/6-2.jpg"]
+      }
+    ],
+    logs: []
+  },
   {
     id: "computer-set",
     icon: "🖱️",
@@ -453,20 +508,19 @@ const WORKS = [
     logs: []
   },
   {
-    id: "sofa",
-    icon: "🛋️",
-    title: "沙发",
-    model: "assets/model/sofa.glb",
-    desc: "镜像建模 · 晶格检查 · NURMS 细分",
-    videos: [
-      { label: "沙发", bvid: "BV13BZbYXEnB" }
-    ],
-    overview: "沙发先做一半再镜像出整体：用长方体做出坐垫与扶手的大形，轴心对齐中线后镜像并焊接接缝；接着用「晶格」检查布线走向、用「NURMS 细分」观察圆润效果；最后分别完成坐垫的软包体积、靠背的倾斜角度和四条沙发脚。",
+    id: "lighting",
+    icon: "💡",
+    title: "室内灯光",
+    model: "assets/model/lighting.glb",
+    desc: "空间框架 · 玻璃透光 · 灯光布置",
+    hint: "网页的 3D 预览只显示模型本身的结构，灯光与玻璃折射无法随模型一起导出，实际打光效果请看下面的过程截图。",
+    videos: [],
+    overview: "这节课练的是室内灯光：先用长方体围出一个封闭的房间，其中一面做成玻璃窗；一开始玻璃是不透明材质，光进不来，室内一片死黑，把折射和不透明度调好之后光才透进来；最后在窗外布置主光、室内补辅光，一边渲染小图一边调亮度，直到整张图的明暗过渡舒服。",
     steps: [
-      { title: "使用镜像", text: "沙发先做一半：用长方体搭出坐垫和扶手的大形，把轴心对齐到中线，再用「镜像」复制出另一半，两半贴合后进入顶点层级焊接接缝。镜像的好处是左右完全对称，不用两边各调一遍。", tip: "镜像前务必把轴心移到中线，否则两半会错开；镜像后如果法线反了，用「重置变换」或翻转法线修一下。", images: [] },
-      { title: "使用晶格与 NURMS 切换", text: "大形基本对了之后，加「晶格」修改器检查布线的走向，再打开「NURMS 细分」看圆润之后的体积。晶格看的是网格分布是否均匀，NURMS 看的是细分后有没有塌陷或者鼓包，两者切换着看，问题暴露得最快。", tip: "NURMS 迭代次数先给 1~2，看清形体再往上加，否则调整时会非常卡。", images: [] },
-      { title: "沙发坐垫完成", text: "坐垫单独深化：把坐垫对应的面从底座上分离出来，调整顶点做出鼓起的软包体积，边缘压出接缝线槽，再配合细分把边角收圆。坐垫和扶手之间要留一点缝隙，不然后面细分会粘在一起。", tip: "坐垫与扶手之间留 1~2cm 的缝，细分后刚好自然贴合，不会穿模。", images: [] },
-      { title: "沙发靠背和沙发脚完成", text: "靠背同样用方块起形，调整倾斜角度后贴合到座面上；沙发脚用圆柱或圆锥做四条，稍微向外张开一点更稳。最后整体检查一遍布线，需要保持硬度的地方补上支撑线，模型完成。", tip: "", images: [] }
+      { title: "先搭个框架", text: "用长方体围出室内空间：地板、四面墙、天花，其中一面留作窗洞。结构和厚度都做得很简单，重点是把房间的长宽高比例和相机视角先定下来，方便后面布置灯光时对照。", tip: "窗洞那块可以先不封玻璃，等灯光调好再加，避免一开始就被材质挡住视线。", images: [] },
+      { title: "玻璃不透光，需要调整", text: "把玻璃装上去之后渲染，室内几乎是全黑的——光一点都没进来。检查材质才发现，玻璃用的是普通不透明材质，颜色调亮只是让它「看着白」，并不等于能让光穿过。这一步卡了比较久，反复渲了几次才意识到问题不在灯，而在玻璃。", tip: "玻璃要透光，靠的是折射和不透明度，而不是把漫反射颜色调白。", images: [] },
+      { title: "玻璃开始透光了", text: "把玻璃换成带折射的材质，降低不透明度之后，窗外的光终于能照进来，室内开始出现明显的明暗过渡：靠近窗户的一侧亮，进深处逐渐变暗。到这一步整个画面的层次就出来了。", tip: "玻璃的折射率不要给太夸张，接近 1.5 左右比较接近真实玻璃。", images: [] },
+      { title: "完成打光", text: "在窗外放一盏主光模拟太阳，室内再补一到两盏柔和的辅光，把暗部提亮一点但不制造新的硬阴影；然后调整曝光和对比，让亮部不过曝、暗部还能看出细节。反复渲小图对比之后，这张图就算完成了。", tip: "先定主光方向再补光，顺序反了容易越调越乱。", images: [] }
     ],
     logs: []
   },
@@ -490,19 +544,20 @@ const WORKS = [
     logs: []
   },
   {
-    id: "lighting",
-    icon: "💡",
-    title: "室内灯光",
-    model: "",
-    desc: "空间框架 · 玻璃透光 · 灯光布置",
-    hint: "这件作品的重点是灯光与玻璃折射，这类效果无法随 .glb 一起导出，所以这里只展示过程截图，不做 3D 预览。想感受亮度变化，请看下面第 2 步和第 3 步的对比图。",
-    videos: [],
-    overview: "这节课练的是室内灯光：先用长方体围出一个封闭的房间，其中一面做成玻璃窗；一开始玻璃是不透明材质，光进不来，室内一片死黑，把折射和不透明度调好之后光才透进来；最后在窗外布置主光、室内补辅光，一边渲染小图一边调亮度，直到整张图的明暗过渡舒服。",
+    id: "sofa",
+    icon: "🛋️",
+    title: "沙发",
+    model: "assets/model/sofa.glb",
+    desc: "镜像建模 · 晶格检查 · NURMS 细分",
+    videos: [
+      { label: "沙发", bvid: "BV13BZbYXEnB" }
+    ],
+    overview: "沙发先做一半再镜像出整体：用长方体做出坐垫与扶手的大形，轴心对齐中线后镜像并焊接接缝；接着用「晶格」检查布线走向、用「NURMS 细分」观察圆润效果；最后分别完成坐垫的软包体积、靠背的倾斜角度和四条沙发脚。",
     steps: [
-      { title: "先搭个框架", text: "用长方体围出室内空间：地板、四面墙、天花，其中一面留作窗洞。结构和厚度都做得很简单，重点是把房间的长宽高比例和相机视角先定下来，方便后面布置灯光时对照。", tip: "窗洞那块可以先不封玻璃，等灯光调好再加，避免一开始就被材质挡住视线。", images: [] },
-      { title: "玻璃不透光，需要调整", text: "把玻璃装上去之后渲染，室内几乎是全黑的——光一点都没进来。检查材质才发现，玻璃用的是普通不透明材质，颜色调亮只是让它「看着白」，并不等于能让光穿过。这一步卡了比较久，反复渲了几次才意识到问题不在灯，而在玻璃。", tip: "玻璃要透光，靠的是折射和不透明度，而不是把漫反射颜色调白。", images: [] },
-      { title: "玻璃开始透光了", text: "把玻璃换成带折射的材质，降低不透明度之后，窗外的光终于能照进来，室内开始出现明显的明暗过渡：靠近窗户的一侧亮，进深处逐渐变暗。到这一步整个画面的层次就出来了。", tip: "玻璃的折射率不要给太夸张，接近 1.5 左右比较接近真实玻璃。", images: [] },
-      { title: "完成打光", text: "在窗外放一盏主光模拟太阳，室内再补一到两盏柔和的辅光，把暗部提亮一点但不制造新的硬阴影；然后调整曝光和对比，让亮部不过曝、暗部还能看出细节。反复渲小图对比之后，这张图就算完成了。", tip: "先定主光方向再补光，顺序反了容易越调越乱。", images: [] }
+      { title: "使用镜像", text: "沙发先做一半：用长方体搭出坐垫和扶手的大形，把轴心对齐到中线，再用「镜像」复制出另一半，两半贴合后进入顶点层级焊接接缝。镜像的好处是左右完全对称，不用两边各调一遍。", tip: "镜像前务必把轴心移到中线，否则两半会错开；镜像后如果法线反了，用「重置变换」或翻转法线修一下。", images: [] },
+      { title: "使用晶格与 NURMS 切换", text: "大形基本对了之后，加「晶格」修改器检查布线的走向，再打开「NURMS 细分」看圆润之后的体积。晶格看的是网格分布是否均匀，NURMS 看的是细分后有没有塌陷或者鼓包，两者切换着看，问题暴露得最快。", tip: "NURMS 迭代次数先给 1~2，看清形体再往上加，否则调整时会非常卡。", images: [] },
+      { title: "沙发坐垫完成", text: "坐垫单独深化：把坐垫对应的面从底座上分离出来，调整顶点做出鼓起的软包体积，边缘压出接缝线槽，再配合细分把边角收圆。坐垫和扶手之间要留一点缝隙，不然后面细分会粘在一起。", tip: "坐垫与扶手之间留 1~2cm 的缝，细分后刚好自然贴合，不会穿模。", images: [] },
+      { title: "沙发靠背和沙发脚完成", text: "靠背同样用方块起形，调整倾斜角度后贴合到座面上；沙发脚用圆柱或圆锥做四条，稍微向外张开一点更稳。最后整体检查一遍布线，需要保持硬度的地方补上支撑线，模型完成。", tip: "", images: [] }
     ],
     logs: []
   }
@@ -562,13 +617,11 @@ async function autoLoad(){
   }
 }
 
-/* 工程文件路径：默认与模型同目录同名，只换后缀 */
 function workFiles(w){
   if (Array.isArray(w.files)) return w.files;
   return [{ label: w.id + '.max', url: 'assets/model/' + w.id + '.max' }];
 }
 
-/* 检查本地文件是否存在，不存在就标灰 */
 async function checkFiles(){
   const chips = document.querySelectorAll('.file-chip[data-local="1"]');
   for (const a of chips){
@@ -628,6 +681,7 @@ function renderHome(){
             <h2>📌 模型怎么看</h2>
             <p>3D 模型均以 <b>.glb</b> 格式上传至仓库。进入作品详情页后，可拖动旋转、滚轮缩放，360° 查看模型的各个角度。</p>
             <p>点「线框」切换网格显示：表面会变半透明、结构线叠在上层，仍能看到淡淡实体轮廓属正常；若第一次没反应，再点一次即可。</p>
+            <p>需要说明的是，网页的线框只是把三角面拆成线条叠加显示，转换过程中会出现偏差和多余的对角线，看起来比建模软件里乱一些。它仅用于观察网格的大致分布，<b>不等同于 3ds Max 的线框（边面）显示，也不能作为真实布线来看待</b>。</p>
             <p>模型和图片加载需要时间，空白时请稍候或刷新。</p>
           </div>
         </aside>
@@ -676,29 +730,36 @@ function renderHome(){
 function renderWork(w){
   document.title = w.title + '建模记录 · ' + SITE.name;
 
-  const steps = (w.steps || []).map((s, i) => `
+  const steps = (w.steps || []).map((s, i) => {
+    const fixed = toArr(s.images);
+    return `
     <h2 class="section-head"><span class="dot">${i + 1}</span>${esc(s.title)}</h2>
     ${s.text ? `<p class="body-text">${esc(s.text)}</p>` : ''}
     ${s.tip ? `<div class="tip"><span>💡</span><p><strong>小提示：</strong>${esc(s.tip)}</p></div>` : ''}
-    ${shots(s.images)}
-    <div class="shots" data-auto="assets/img/${esc(w.id)}/${i + 1}"></div>`).join('');
+    ${fixed.length ? shots(fixed) : ''}
+    ${fixed.length ? '' : `<div class="shots" data-auto="assets/img/${esc(w.id)}/${i + 1}"></div>`}`;
+  }).join('');
 
-  const logs = (w.logs || []).map((l, i) => `
+  const logs = (w.logs || []).map((l, i) => {
+    const fixed = toArr(l.images);
+    return `
     <div class="log-item">
       <div class="log-head">
         <span class="log-title">${esc(l.title)}</span>
         ${l.tag ? `<span class="tag">${esc(l.tag)}</span>` : ''}
       </div>
       ${l.text ? `<p class="body-text">${esc(l.text)}</p>` : ''}
-      ${shots(l.images)}
-      <div class="shots" data-auto="assets/img/${esc(w.id)}/log${i + 1}"></div>
-    </div>`).join('');
+      ${fixed.length ? shots(fixed) : ''}
+      ${fixed.length ? '' : `<div class="shots" data-auto="assets/img/${esc(w.id)}/log${i + 1}"></div>`}
+    </div>`;
+  }).join('');
 
-  /* 工程文件：自动推导，也可用 files 覆盖 */
+  /* 工程文件 */
   const files = workFiles(w);
   const fileBlock = `
     <div class="files">
       <span class="files-label">📦 工程文件</span>
+      <span class="files-hint">点击可下载文件</span>
       ${files.map(f => {
         const outer = /^https?:/i.test(f.url);
         const name = f.label || f.url.split('/').pop();
@@ -711,6 +772,7 @@ function renderWork(w){
   const vids = w.videos || [];
   const videoBlock = vids.length ? `
     <div class="video-block">
+      <p class="v-cap">学习参考视频</p>
       ${vids.length > 1 ? `<div class="video-tabs">${vids.map((v, i) =>
         `<button class="v-tab${i === 0 ? ' on' : ''}" data-src="${playerSrc(v.bvid)}">${esc(v.label)}</button>`
       ).join('')}</div>` : ''}
