@@ -680,7 +680,7 @@ function renderHome(){
           <div class="note-paper">
             <h2>📌 模型怎么看</h2>
             <p>3D 模型以 <b>.glb</b> 格式上传至仓库，用于正常实体显示；另配一份同名 <b>.obj</b>，专门用来显示线框。进入作品详情页后，可拖动旋转、滚轮缩放，360° 查看模型的各个角度。</p>
-            <p>点「线框」切换：实体表面会隐藏，只显示从 3ds Max 导出的 OBJ 四边面布线，看到的就是建模软件里的真实布线；若该作品还没上传 OBJ，会先用 GLB 的三角面近似显示。</p>
+            <p>点「线框」切换：隐藏实体表面，只显示从 3ds Max 导出的 OBJ 面边界。四边面会按四边绘制，能比较接近地还原 Max 里的布线；但网页显示与 Max 视口仍可能有细微差异，仅供观察结构参考。</p>
             <p>线框的疏密取决于模型本身的细分程度，曲面细密的地方线就多，属正常现象，不是网页额外加的多余线条。</p>
             <p>模型和图片加载需要时间，空白时请稍候或刷新。</p>
           </div>
@@ -907,6 +907,10 @@ const wireMat = new THREE.LineBasicMaterial({
   depthWrite: false,
   depthTest: false
 });
+
+/* 导出 OBJ 时勾了“翻转 YZ-轴”，这里保持 false；
+   如果线框模型躺倒或方向不对，把这里改成 true */
+const OBJ_NEEDS_X_ROTATE = false;
 
 function triCount(geo){
   if (!geo) return 0;
@@ -1212,20 +1216,11 @@ function loadObjWire(url, token){
       edgeLines = [];
 
       const glbBox = new THREE.Box3().setFromObject(model);
-      const glbSize = glbBox.getSize(new THREE.Vector3());
-      const glbLen = glbSize.length() || 1;
+      const glbLen = glbBox.getSize(new THREE.Vector3()).length() || 1;
 
       g.computeBoundingBox();
-      const objSize = g.boundingBox.getSize(new THREE.Vector3());
-      const objLen = objSize.length() || 1;
 
-      const a = objSize.clone().divideScalar(objLen);
-      const b = glbSize.clone().divideScalar(glbLen);
-
-      const dSame = Math.abs(a.x - b.x) + Math.abs(a.y - b.y) + Math.abs(a.z - b.z);
-      const dSwap = Math.abs(a.x - b.x) + Math.abs(a.z - b.y) + Math.abs(a.y - b.z);
-
-      if (dSwap < dSame){
+      if (OBJ_NEEDS_X_ROTATE){
         g.applyMatrix4(new THREE.Matrix4().makeRotationX(-Math.PI / 2));
         g.computeBoundingBox();
       }
