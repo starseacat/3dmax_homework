@@ -679,9 +679,9 @@ function renderHome(){
           <div class="note-thread"></div>
           <div class="note-paper">
             <h2>📌 模型怎么看</h2>
-            <p>3D 模型均以 <b>.glb</b> 格式上传至仓库。进入作品详情页后，可拖动旋转、滚轮缩放，360° 查看模型的各个角度。</p>
-            <p>点「线框」切换网格显示：表面会变半透明、结构线叠在上层，仍能看到淡淡实体轮廓属正常；若第一次没反应，再点一次即可。</p>
-            <p>需要说明的是，网页的线框只是把三角面拆成线条叠加显示，转换过程中会出现偏差和多余的对角线，看起来比建模软件里乱一些。它仅用于观察网格的大致分布，<b>不等同于 3ds Max 的线框（边面）显示，也不能作为真实布线来看待</b>。</p>
+            <p>3D 模型以 <b>.glb</b> 格式上传至仓库，用于正常实体显示；另配一份同名 <b>.obj</b>，专门用来显示线框。进入作品详情页后，可拖动旋转、滚轮缩放，360° 查看模型的各个角度。</p>
+            <p>点「线框」切换：表面会变半透明，并叠加从 3ds Max 导出的 OBJ 四边面布线，显示的就是建模软件里的真实布线；若该作品还没上传 OBJ，会先用 GLB 的三角面近似显示，线条会偏密。</p>
+            <p>线框的疏密取决于模型本身的细分程度，曲面细密的地方线就多，属正常现象，不是网页额外加的多余线条。</p>
             <p>模型和图片加载需要时间，空白时请稍候或刷新。</p>
           </div>
         </aside>
@@ -1255,9 +1255,9 @@ function init(url){
   loader.load(url, gltf => {
     model = gltf.scene;
     scene.add(model);
-    buildEdges(model);   // 先用 GLB 备用线框
+    buildEdges(model);
     frameModel();
-    loadObjWire(url.replace(/\.glb$/i, '.obj')); // 有 obj 就替换成精准四边线框
+    loadObjWire(url.replace(/\.glb$/i, '.obj'));
   }, undefined, err => {
     host.innerHTML = '<div class="mv-err">模型加载失败：' +
       ((err && err.message) ? err.message : '检查 assets/model/ 里的文件名') + '</div>';
