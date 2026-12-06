@@ -680,7 +680,7 @@ function renderHome(){
           <div class="note-paper">
             <h2>📌 模型怎么看</h2>
             <p>3D 模型以 <b>.glb</b> 格式上传至仓库，用于正常实体显示；另配一份同名 <b>.obj</b>，专门用来显示线框。进入作品详情页后，可拖动旋转、滚轮缩放，360° 查看模型的各个角度。</p>
-            <p>点「线框」切换：表面会变半透明，并叠加从 3ds Max 导出的 OBJ 四边面布线，显示的就是建模软件里的真实布线；若该作品还没上传 OBJ，会先用 GLB 的三角面近似显示，线条会偏密。</p>
+            <p>点「线框」切换：实体表面会隐藏，只显示从 3ds Max 导出的 OBJ 四边面布线，看到的就是建模软件里的真实布线；若该作品还没上传 OBJ，会先用 GLB 的三角面近似显示。</p>
             <p>线框的疏密取决于模型本身的细分程度，曲面细密的地方线就多，属正常现象，不是网页额外加的多余线条。</p>
             <p>模型和图片加载需要时间，空白时请稍候或刷新。</p>
           </div>
@@ -898,6 +898,7 @@ let renderer = null, scene = null, camera = null, controls = null;
 let model = null, host = null, raf = 0;
 
 let edgeLines = [], meshMats = [], edgeOn = false;
+let viewToken = 0;
 
 const wireMat = new THREE.LineBasicMaterial({
   color: 0xd6e8ff,
@@ -1071,10 +1072,13 @@ function buildWireGeometry(geometry){
   return g;
 }
 
-/* ========== 解析 OBJ，按面边界生成真实布线 ========== */
+/* ========== 解析 OBJ：按对象分组，过滤参考平面 ========== */
 function parseOBJWire(text){
   const verts = [];
-  const edges = new Set();
+  const groups = new Map();
+  let current = 'default';
+  groups.set(current, []);
+
   const lines = text.split(/\r?\n/);
 
   for (let i = 0; i < lines.length; i++){
@@ -1084,6 +1088,9 @@ function parseOBJWire(text){
     if (t.startsWith('v ')){
       const p = t.split(/\s+/);
       verts.push(parseFloat(p[1]), parseFloat(p[2]), parseFloat(p[3]));
+    } else if (t.startsWith('o ') || t.startsWith('g ')){
+      current = t.slice(2).trim() || 'default';
+      if (!groups.has(current)) groups.set(current, []);
     } else if (t.startsWith('f ')){
       const toks = t.split(/\s+/);
       const n = toks.length - 1;
@@ -1099,13 +1106,30 @@ function parseOBJWire(text){
         if (id >= 0 && id < vCount) ids.push(id);
       }
 
-      for (let j = 0; j < ids.length; j++){
-        const a = ids[j];
-        const b = ids[(j + 1) % ids.length];
-        if (a === b) continue;
-        edges.add(a < b ? a + '_' + b : b + '_' + a);
-      }
+      if (!groups.has(current)) groups.set(current, []);
+      groups.get(current).push(ids);
     }
+  }
+
+  const BAD = /(plane|grid|image|img|ref|参考|底图|背景)/i;
+  const edges = new Set();
+
+  function addFaceEdges(ids){
+    for (let j = 0; j < ids.length; j++){
+      const a = ids[j];
+      const b = ids[(j + 1) % ids.length];
+      if (a === b) continue;
+      edges.add(a < b ? a + '_' + b : b + '_' + a);
+    }
+  }
+
+  groups.forEach((faces, name) => {
+    if (BAD.test(name)) return;
+    faces.forEach(addFaceEdges);
+  });
+
+  if (!edges.size){
+    groups.forEach(faces => faces.forEach(addFaceEdges));
   }
 
   if (!edges.size) return null;
@@ -1134,7 +1158,12 @@ function buildEdges(root){
     (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => {
       if (!m || !m.userData) return;
       if (!m.userData.__saved){
-        m.userData.__saved = { opacity: m.opacity, transparent: m.transparent, depthWrite: m.depthWrite };
+        m.userData.__saved = {
+          opacity: m.opacity,
+          transparent: m.transparent,
+          depthWrite: m.depthWrite,
+          colorWrite: m.colorWrite
+        };
       }
       meshMats.push(m);
     });
@@ -1164,19 +1193,18 @@ function buildEdges(root){
   });
 }
 
-/* ========== 加载 OBJ 线框，并对齐到 GLB ========== */
-function loadObjWire(url){
+function loadObjWire(url, token){
   fetch(url, { cache: 'no-cache' })
     .then(r => {
       if (!r.ok) throw new Error('no obj');
       return r.text();
     })
     .then(text => {
-      if (!model) return;
+      if (token !== viewToken || !model) return;
+
       const g = parseOBJWire(text);
       if (!g) return;
 
-      /* 清掉 GLB 备用线框 */
       edgeLines.forEach(l => {
         if (l.parent) l.parent.remove(l);
         if (l.geometry) l.geometry.dispose();
@@ -1191,7 +1219,6 @@ function loadObjWire(url){
       const objSize = g.boundingBox.getSize(new THREE.Vector3());
       const objLen = objSize.length() || 1;
 
-      /* 判断 OBJ 是 Z 轴向上还是已经转成 Y 轴向上 */
       const a = objSize.clone().divideScalar(objLen);
       const b = glbSize.clone().divideScalar(glbLen);
 
@@ -1224,6 +1251,8 @@ function init(url){
   host = document.getElementById('mv');
   if (!host || !url) return;
 
+  const token = ++viewToken;
+
   disposeAll();
   host.innerHTML = '';
 
@@ -1253,12 +1282,15 @@ function init(url){
   controls.autoRotateSpeed = 1.2;
 
   loader.load(url, gltf => {
+    if (token !== viewToken) return;
+
     model = gltf.scene;
     scene.add(model);
     buildEdges(model);
     frameModel();
-    loadObjWire(url.replace(/\.glb$/i, '.obj'));
+    loadObjWire(url.replace(/\.glb$/i, '.obj'), token);
   }, undefined, err => {
+    if (token !== viewToken) return;
     host.innerHTML = '<div class="mv-err">模型加载失败：' +
       ((err && err.message) ? err.message : '检查 assets/model/ 里的文件名') + '</div>';
   });
@@ -1298,14 +1330,18 @@ window.mvWire = () => {
   meshMats.forEach(m => {
     const s = m.userData && m.userData.__saved;
     if (!s) return;
+
     if (edgeOn){
-      m.transparent = true;
-      m.opacity     = 0.07;
+      /* 线框模式：实体完全不显示，只留线 */
+      m.transparent = false;
+      m.opacity     = 1;
       m.depthWrite  = false;
+      m.colorWrite  = false;
     } else {
       m.transparent = s.transparent;
       m.opacity     = s.opacity;
       m.depthWrite  = s.depthWrite;
+      m.colorWrite  = s.colorWrite;
     }
     m.needsUpdate = true;
   });
