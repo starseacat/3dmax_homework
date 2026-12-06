@@ -897,7 +897,15 @@ const loader = new GLTFLoader();
 let renderer = null, scene = null, camera = null, controls = null;
 let model = null, host = null, raf = 0;
 
-let edgeLines = [], meshMats = [], lineMats = [], edgeOn = false;
+let edgeLines = [], meshMats = [], edgeOn = false;
+
+const wireMat = new THREE.LineBasicMaterial({
+  color: 0xd6e8ff,
+  transparent: true,
+  opacity: 0.92,
+  depthWrite: false,
+  depthTest: false
+});
 
 function triCount(geo){
   if (!geo) return 0;
@@ -914,10 +922,12 @@ function disposeAll(){
     }
     renderer = null;
   }
-  edgeLines.forEach(l => { if (l.geometry) l.geometry.dispose(); });
-  lineMats.forEach(m => m.dispose());
+  edgeLines.forEach(l => {
+    if (l.parent) l.parent.remove(l);
+    if (l.geometry) l.geometry.dispose();
+  });
   model = null; controls = null;
-  edgeLines = []; meshMats = []; lineMats = [];
+  edgeLines = []; meshMats = [];
 }
 
 function frameModel(){
@@ -935,36 +945,200 @@ function frameModel(){
   controls.update();
 }
 
-/* ===== 线框：显示模型真实三角布线 ===== */
+/* ========== 备用：GLB 共面合并（没有 obj 时用） ========== */
+function buildWireGeometry(geometry){
+  const pos = geometry.attributes.position;
+  if (!pos || pos.count < 3) return null;
+
+  if (!geometry.boundingBox) geometry.computeBoundingBox();
+  const bb = geometry.boundingBox;
+  const size = bb ? bb.getSize(new THREE.Vector3()).length() : 1;
+  const eps = Math.max(size * 1e-6, 1e-7);
+
+  const srcIndex = geometry.index ? geometry.index.array : null;
+  const faceCount = srcIndex ? srcIndex.length / 3 : Math.floor(pos.count / 3);
+
+  const keyMap = new Map();
+  const remap = new Uint32Array(pos.count);
+  const verts = [];
+
+  for (let i = 0; i < pos.count; i++){
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    const k = Math.round(x / eps) + ',' + Math.round(y / eps) + ',' + Math.round(z / eps);
+    let id = keyMap.get(k);
+    if (id === undefined){
+      id = verts.length / 3;
+      verts.push(x, y, z);
+      keyMap.set(k, id);
+    }
+    remap[i] = id;
+  }
+
+  const tris = [];
+  const normals = [];
+  const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3();
+  const E1 = new THREE.Vector3(), E2 = new THREE.Vector3(), N = new THREE.Vector3();
+
+  for (let f = 0; f < faceCount; f++){
+    const ia = srcIndex ? srcIndex[f * 3] : f * 3;
+    const ib = srcIndex ? srcIndex[f * 3 + 1] : f * 3 + 1;
+    const ic = srcIndex ? srcIndex[f * 3 + 2] : f * 3 + 2;
+    if (ia >= pos.count || ib >= pos.count || ic >= pos.count) continue;
+
+    const a = remap[ia], b = remap[ib], c = remap[ic];
+    if (a === b || b === c || a === c) continue;
+
+    A.fromArray(verts, a * 3);
+    B.fromArray(verts, b * 3);
+    C.fromArray(verts, c * 3);
+
+    E1.subVectors(B, A);
+    E2.subVectors(C, A);
+    N.crossVectors(E1, E2);
+    if (N.lengthSq() < 1e-20) continue;
+    N.normalize();
+
+    tris.push([a, b, c]);
+    normals.push(N.clone());
+  }
+
+  const edgeMap = new Map();
+
+  function addEdge(a, b, ti){
+    const lo = Math.min(a, b);
+    const hi = Math.max(a, b);
+    const k = lo + '_' + hi;
+    let e = edgeMap.get(k);
+    if (!e){
+      e = { a: lo, b: hi, t1: ti, t2: -1 };
+      edgeMap.set(k, e);
+    } else if (e.t2 === -1){
+      e.t2 = ti;
+    } else {
+      e.t2 = -2;
+    }
+  }
+
+  for (let t = 0; t < tris.length; t++){
+    const [a, b, c] = tris[t];
+    addEdge(a, b, t);
+    addEdge(b, c, t);
+    addEdge(c, a, t);
+  }
+
+  const COS = Math.cos(8 * Math.PI / 180);
+  const candidates = [];
+
+  edgeMap.forEach((e, k) => {
+    if (e.t2 < 0) return;
+    const dot = Math.abs(normals[e.t1].dot(normals[e.t2]));
+    if (dot < COS) return;
+
+    const ax = verts[e.a * 3], ay = verts[e.a * 3 + 1], az = verts[e.a * 3 + 2];
+    const bx = verts[e.b * 3], by = verts[e.b * 3 + 1], bz = verts[e.b * 3 + 2];
+    const len = Math.hypot(ax - bx, ay - by, az - bz);
+
+    candidates.push({ key: k, t1: e.t1, t2: e.t2, dot, len });
+  });
+
+  candidates.sort((p, q) => (q.dot - p.dot) || (q.len - p.len));
+
+  const used = new Uint8Array(tris.length);
+  const hidden = new Set();
+
+  for (const e of candidates){
+    if (used[e.t1] || used[e.t2]) continue;
+    used[e.t1] = 1;
+    used[e.t2] = 1;
+    hidden.add(e.key);
+  }
+
+  const out = [];
+  edgeMap.forEach((e, k) => {
+    if (hidden.has(k)) return;
+    const ai = e.a * 3;
+    const bi = e.b * 3;
+    out.push(
+      verts[ai], verts[ai + 1], verts[ai + 2],
+      verts[bi], verts[bi + 1], verts[bi + 2]
+    );
+  });
+
+  if (!out.length) return null;
+
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(out, 3));
+  return g;
+}
+
+/* ========== 解析 OBJ，按面边界生成真实布线 ========== */
+function parseOBJWire(text){
+  const verts = [];
+  const edges = new Set();
+  const lines = text.split(/\r?\n/);
+
+  for (let i = 0; i < lines.length; i++){
+    const t = lines[i].trim();
+    if (!t) continue;
+
+    if (t.startsWith('v ')){
+      const p = t.split(/\s+/);
+      verts.push(parseFloat(p[1]), parseFloat(p[2]), parseFloat(p[3]));
+    } else if (t.startsWith('f ')){
+      const toks = t.split(/\s+/);
+      const n = toks.length - 1;
+      if (n < 3) continue;
+
+      const vCount = verts.length / 3;
+      const ids = [];
+
+      for (let j = 1; j <= n; j++){
+        const raw = parseInt(toks[j].split('/')[0], 10);
+        if (isNaN(raw)) continue;
+        const id = raw > 0 ? raw - 1 : vCount + raw;
+        if (id >= 0 && id < vCount) ids.push(id);
+      }
+
+      for (let j = 0; j < ids.length; j++){
+        const a = ids[j];
+        const b = ids[(j + 1) % ids.length];
+        if (a === b) continue;
+        edges.add(a < b ? a + '_' + b : b + '_' + a);
+      }
+    }
+  }
+
+  if (!edges.size) return null;
+
+  const out = new Float32Array(edges.size * 6);
+  let p = 0;
+
+  edges.forEach(k => {
+    const parts = k.split('_');
+    const a = +parts[0], b = +parts[1];
+    out[p++] = verts[a * 3]; out[p++] = verts[a * 3 + 1]; out[p++] = verts[a * 3 + 2];
+    out[p++] = verts[b * 3]; out[p++] = verts[b * 3 + 1]; out[p++] = verts[b * 3 + 2];
+  });
+
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(out, 3));
+  return g;
+}
+
 function buildEdges(root){
   edgeLines = [];
   meshMats  = [];
-  lineMats  = [];
 
   root.traverse(o => {
     if (!o.isMesh || !o.geometry) return;
     (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => {
       if (!m || !m.userData) return;
       if (!m.userData.__saved){
-        m.userData.__saved = {
-          opacity: m.opacity,
-          transparent: m.transparent,
-          depthWrite: m.depthWrite,
-          colorWrite: m.colorWrite
-        };
+        m.userData.__saved = { opacity: m.opacity, transparent: m.transparent, depthWrite: m.depthWrite };
       }
       meshMats.push(m);
     });
   });
-
-  const matWire = new THREE.LineBasicMaterial({
-    color: 0xd2e6ff,
-    transparent: true,
-    opacity: 0.95,
-    depthWrite: false,
-    depthTest: true
-  });
-  lineMats.push(matWire);
 
   let budget = 2000000;
 
@@ -973,21 +1147,77 @@ function buildEdges(root){
     if (budget <= 0) return;
     if (triCount(mesh.geometry) > 800000) return;
 
-    const wf = new THREE.WireframeGeometry(mesh.geometry);
-    const cnt = wf.attributes.position ? wf.attributes.position.count / 2 : 0;
+    const wg = buildWireGeometry(mesh.geometry);
+    const cnt = wg && wg.attributes.position ? wg.attributes.position.count / 2 : 0;
 
-    if (!cnt || cnt > budget){
-      wf.dispose();
+    if (!wg || !cnt || cnt > budget){
+      if (wg) wg.dispose();
       return;
     }
     budget -= cnt;
 
-    const ls = new THREE.LineSegments(wf, matWire);
+    const ls = new THREE.LineSegments(wg, wireMat);
     ls.visible = false;
     ls.renderOrder = 3;
     mesh.add(ls);
     edgeLines.push(ls);
   });
+}
+
+/* ========== 加载 OBJ 线框，并对齐到 GLB ========== */
+function loadObjWire(url){
+  fetch(url, { cache: 'no-cache' })
+    .then(r => {
+      if (!r.ok) throw new Error('no obj');
+      return r.text();
+    })
+    .then(text => {
+      if (!model) return;
+      const g = parseOBJWire(text);
+      if (!g) return;
+
+      /* 清掉 GLB 备用线框 */
+      edgeLines.forEach(l => {
+        if (l.parent) l.parent.remove(l);
+        if (l.geometry) l.geometry.dispose();
+      });
+      edgeLines = [];
+
+      const glbBox = new THREE.Box3().setFromObject(model);
+      const glbSize = glbBox.getSize(new THREE.Vector3());
+      const glbLen = glbSize.length() || 1;
+
+      g.computeBoundingBox();
+      const objSize = g.boundingBox.getSize(new THREE.Vector3());
+      const objLen = objSize.length() || 1;
+
+      /* 判断 OBJ 是 Z 轴向上还是已经转成 Y 轴向上 */
+      const a = objSize.clone().divideScalar(objLen);
+      const b = glbSize.clone().divideScalar(glbLen);
+
+      const dSame = Math.abs(a.x - b.x) + Math.abs(a.y - b.y) + Math.abs(a.z - b.z);
+      const dSwap = Math.abs(a.x - b.x) + Math.abs(a.z - b.y) + Math.abs(a.y - b.z);
+
+      if (dSwap < dSame){
+        g.applyMatrix4(new THREE.Matrix4().makeRotationX(-Math.PI / 2));
+        g.computeBoundingBox();
+      }
+
+      const box = g.boundingBox;
+      const center = box.getCenter(new THREE.Vector3());
+      const size = box.getSize(new THREE.Vector3()).length() || 1;
+      const s = glbLen / size;
+
+      const ls = new THREE.LineSegments(g, wireMat);
+      ls.scale.setScalar(s);
+      ls.position.copy(center).multiplyScalar(-s);
+      ls.visible = edgeOn;
+      ls.renderOrder = 3;
+
+      scene.add(ls);
+      edgeLines.push(ls);
+    })
+    .catch(() => {});
 }
 
 function init(url){
@@ -1025,8 +1255,9 @@ function init(url){
   loader.load(url, gltf => {
     model = gltf.scene;
     scene.add(model);
-    buildEdges(model);
+    buildEdges(model);   // 先用 GLB 备用线框
     frameModel();
+    loadObjWire(url.replace(/\.glb$/i, '.obj')); // 有 obj 就替换成精准四边线框
   }, undefined, err => {
     host.innerHTML = '<div class="mv-err">模型加载失败：' +
       ((err && err.message) ? err.message : '检查 assets/model/ 里的文件名') + '</div>';
@@ -1067,18 +1298,14 @@ window.mvWire = () => {
   meshMats.forEach(m => {
     const s = m.userData && m.userData.__saved;
     if (!s) return;
-
     if (edgeOn){
-      /* 隐藏实体表面，只显示真实布线，接近建模软件的 Wireframe 视口 */
       m.transparent = true;
-      m.opacity     = 1;
+      m.opacity     = 0.07;
       m.depthWrite  = false;
-      m.colorWrite  = false;
     } else {
       m.transparent = s.transparent;
       m.opacity     = s.opacity;
       m.depthWrite  = s.depthWrite;
-      m.colorWrite  = s.colorWrite;
     }
     m.needsUpdate = true;
   });
