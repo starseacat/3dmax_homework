@@ -50,13 +50,37 @@ a{color:inherit;text-decoration:none}
 }
 .planet::after{
   content:"";position:absolute;left:-36px;top:36px;width:190px;height:52px;
-  border:2px solid rgba(160,200,255,.42);border-radius:50%;transform:rotate(-22deg);
+  border:2px solid rgba(160,200,255,.42);border-radius:50%;
+  transform:rotate(-22deg);
 }
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+
 #app{position:relative;z-index:1}
+
+/* ============ 说明纸条 ============ */
+.note{
+  position:absolute;max-width:250px;padding:18px 20px;
+  background:linear-gradient(180deg,rgba(18,40,84,.9),rgba(10,24,54,.92));
+  border:1px solid rgba(120,170,255,.25);border-radius:14px;
+  font-size:12px;color:#a9c2e6;line-height:1.8;
+  box-shadow:0 16px 40px rgba(2,8,24,.5);
+}
+.note::before{
+  content:"";position:absolute;top:-7px;left:50%;width:12px;height:12px;
+  background:inherit;border-left:1px solid rgba(120,170,255,.25);border-top:1px solid rgba(120,170,255,.25);
+  transform:translateX(-50%) rotate(45deg);
+}
+.note h3{
+  margin:0 0 10px;font-size:13px;font-weight:600;color:#dce9ff;
+  display:flex;align-items:center;gap:6px;
+}
+.note p{margin:8px 0 0;color:#9db4dd}
+.note-left{left:3vw;top:26vh}
+.note-right{right:3vw;top:56vh}
 
 /* ============ 首页 ============ */
 .home{max-width:820px;margin:0 auto;padding:76px 24px 0;text-align:center}
+
 .home-title{
   display:inline-block;margin:0;padding-bottom:14px;
   font-size:29px;font-weight:600;letter-spacing:.04em;color:#dce9ff;
@@ -64,6 +88,7 @@ a{color:inherit;text-decoration:none}
   text-shadow:0 0 24px rgba(90,150,255,.45);
 }
 .home-meta{margin:20px 0 0;font-size:13px;letter-spacing:.05em;color:#9db4dd}
+
 .notice-line{
   display:inline-flex;align-items:center;gap:8px;
   margin:22px 0 0;padding:7px 16px;
@@ -72,819 +97,617 @@ a{color:inherit;text-decoration:none}
   border:1px solid rgba(120,170,255,.22);
   border-radius:999px;
 }
-.pulse{width:6px;height:6px;border-radius:50%;background:#7fb6ff;animation:pulse 2s infinite}
-@keyframes pulse{
-  0%{box-shadow:0 0 0 0 rgba(127,182,255,.6)}
-  70%{box-shadow:0 0 0 8px rgba(127,182,255,0)}
-  100%{box-shadow:0 0 0 0 rgba(127,182,255,0)}
+.pulse{
+  width:6px;height:6px;border-radius:50%;background:#7fb6ff;
+  box-shadow:0 0 0 0 rgba(127,182,255,.7);
+  animation:pulse 2.2s infinite;
 }
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(127,182,255,.6)}70%{box-shadow:0 0 0 8px rgba(127,182,255,0)}100%{box-shadow:0 0 0 0 rgba(127,182,255,0)}}
 
-/* ============ 说明纸条 ============ */
-.notes{display:grid;gap:22px;max-width:680px;margin:36px auto 0}
-@media (min-width:1000px){
-  .notes{grid-template-columns:1fr 1fr;max-width:720px}
+/* ============ 作品网格 ============ */
+.grid{
+  max-width:980px;margin:44px auto 0;padding:0 24px 70px;
+  display:grid;grid-template-columns:repeat(2,1fr);gap:26px;
 }
-.note{display:flex;flex-direction:column;align-items:center;text-align:center}
-.note-star{
-  font-size:22px;line-height:1;color:#e4f0ff;
-  text-shadow:0 0 14px rgba(160,205,255,.95), 0 0 38px rgba(90,150,255,.6);
-  animation:starPulse 3.6s ease-in-out infinite;
-}
-@keyframes starPulse{
-  0%,100%{transform:scale(1) rotate(0deg);opacity:.9}
-  50%{transform:scale(1.14) rotate(8deg);opacity:1}
-}
-.note-thread{
-  width:2px;height:20px;
-  background:linear-gradient(180deg,rgba(205,228,255,.9),rgba(205,228,255,.12));
-}
-.note-paper{
-  position:relative;width:100%;
-  padding:15px 16px 13px;text-align:left;color:#1b2c4a;
-  background:linear-gradient(180deg,#fcfdff,#e9f1ff);
-  border:1px solid rgba(160,195,240,.85);
-  border-radius:10px;
-  box-shadow:0 16px 36px rgba(0,10,35,.42), inset 0 0 0 1px rgba(255,255,255,.7);
-  transform:rotate(-1.2deg);
-}
-.note-paper::before{
-  content:"";position:absolute;top:-6px;left:50%;transform:translateX(-50%);
-  width:10px;height:10px;border-radius:50%;
-  background:radial-gradient(circle at 35% 30%,#ffffff,#a3c5ef 60%,#6d95c8);
-  box-shadow:0 2px 6px rgba(0,10,35,.45);
-}
-.note-paper::after{
-  content:"";position:absolute;right:0;bottom:0;
-  border-width:0 0 14px 14px;border-style:solid;
-  border-color:transparent transparent #d3e3fa transparent;
-}
-.note-paper h2{margin:0 0 8px;font-size:13px;font-weight:700;color:#12365e;letter-spacing:.05em}
-.note-paper p{margin:0 0 7px;font-size:11.5px;line-height:1.95;color:#3a5070}
-.note-paper p:last-child{margin-bottom:0}
-.note-paper b{color:#12365e}
-
-@media (min-width:1420px){
-  .notes{display:block;margin:0;max-width:none}
-  .note{position:fixed;top:110px;width:248px;z-index:5}
-  .note-left{left:26px}
-  .note-right{right:26px}
-  .note-left .note-paper{transform:rotate(-2deg)}
-  .note-right .note-paper{transform:rotate(2deg)}
-}
-
-/* ============ 卡片 ============ */
-.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:26px;max-width:640px;margin:44px auto 0}
 .card{
-  display:block;padding:16px 16px 20px;cursor:pointer;
-  background:linear-gradient(180deg, rgba(30,58,116,.78), rgba(14,30,66,.85));
-  border:1px solid rgba(125,170,255,.20);
-  border-radius:22px;
-  box-shadow:0 18px 45px rgba(0,8,30,.45);
-  backdrop-filter:blur(8px);
-  transition:transform .22s, box-shadow .22s, border-color .22s;
+  position:relative;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,rgba(30,58,110,.72),rgba(16,34,70,.82));
+  border:1px solid rgba(120,170,255,.22);border-radius:18px;
+  overflow:hidden;cursor:pointer;
+  transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;
+  box-shadow:0 14px 40px rgba(3,10,30,.45);
 }
-.card:hover{transform:translateY(-6px);border-color:rgba(140,190,255,.55);box-shadow:0 24px 60px rgba(40,110,255,.32)}
+.card:hover{transform:translateY(-6px);border-color:rgba(140,190,255,.5);box-shadow:0 22px 52px rgba(20,60,140,.45)}
+.card-cover{position:relative;height:210px;background:radial-gradient(circle at 50% 45%,rgba(60,110,200,.35),transparent 70%);overflow:hidden}
+.card-cover canvas{display:block;width:100%!important;height:100%!important}
+.card-cover .fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:56px;opacity:1;transition:opacity .3s}
+.card-cover.ready .fallback{opacity:0}
+.card-body{padding:20px 22px 24px;text-align:center}
+.card-title{font-size:19px;font-weight:600;color:#e6f0ff;letter-spacing:.03em}
+.card-desc{margin:10px 0 0;font-size:12.5px;color:#9db4dd;letter-spacing:.04em}
+.card-videos{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.card-video{
+  display:inline-flex;align-items:center;gap:5px;padding:5px 12px;
+  font-size:12px;color:#cfe4ff;background:rgba(90,145,255,.14);
+  border:1px solid rgba(120,170,255,.3);border-radius:999px;
+  cursor:pointer;transition:background .2s;
+}
+.card-video:hover{background:rgba(120,175,255,.3)}
 
-.card-cover{
-  position:relative;height:160px;border-radius:16px;overflow:hidden;
-  background:radial-gradient(circle at 50% 58%, rgba(70,125,215,.38), rgba(10,22,50,.25));
-  border:1px solid rgba(125,170,255,.14);
+/* ============ 更新 / 留言 ============ */
+.update-row{
+  max-width:820px;margin:0 auto 26px;padding:16px 22px;
+  display:flex;align-items:center;gap:14px;
+  background:rgba(60,110,220,.10);border:1px solid rgba(120,170,255,.2);
+  border-radius:14px;
 }
-.card-3d{position:absolute;inset:0}
-.card-3d canvas{display:block}
-.card-emoji{
-  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  font-size:40px;line-height:1;
-  filter:drop-shadow(0 0 14px rgba(130,180,255,.5));
-  transition:opacity .35s ease;
-}
-.card-cover.ready .card-emoji{opacity:0}
+.update-icon{font-size:24px}
+.update-text h2{margin:0;font-size:14px;color:#dce9ff;font-weight:600}
+.update-text p{margin:4px 0 0;font-size:12px;color:#9db4dd}
 
-.card-cover.ready::after{
-  content:"点击进入详情页，配图和模型加载需要时间，请耐心等待";
-  position:absolute;left:0;right:0;bottom:0;
-  padding:16px 12px 7px;
-  font-size:10px;line-height:1.5;text-align:center;
-  color:rgba(200,222,255,.85);letter-spacing:.03em;
-  background:linear-gradient(180deg,rgba(8,18,40,0),rgba(8,18,40,.8));
-  pointer-events:none;
-}
-
-.card-title{margin:16px 0 0;font-size:21px;font-weight:600;color:#eaf2ff;letter-spacing:.02em}
-.card-line{height:1px;background:rgba(140,180,255,.20);margin:16px 0 12px}
-.card-desc{margin:0;font-size:12.5px;line-height:1.9;color:#9db4dd;letter-spacing:.02em}
-
-.card-videos{margin-top:14px}
-.v-label{display:block;margin-bottom:8px;font-size:10.5px;letter-spacing:.08em;color:#8fa8cf}
-.v-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.v-chip{
-  display:inline-flex;align-items:center;gap:5px;
-  padding:5px 12px;border-radius:999px;
-  font-size:11.5px;letter-spacing:.03em;color:#bcd8ff;
-  background:rgba(90,145,255,.14);
-  border:1px solid rgba(120,170,255,.28);
-  transition:background .2s,color .2s,border-color .2s;
-}
-.v-chip:hover{background:rgba(110,170,255,.32);color:#ffffff;border-color:rgba(150,200,255,.55)}
-
-/* ============ 持续更新 ============ */
-.update-card{
-  grid-column:1/-1;padding:20px 26px 18px;text-align:left;
-  background:linear-gradient(90deg, rgba(48,92,180,.26), rgba(16,34,74,.30));
-  border:1px dashed rgba(125,180,255,.38);border-radius:20px;
-}
-.update-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.update-icon{font-size:26px;line-height:1;filter:drop-shadow(0 0 14px rgba(120,180,255,.55));animation:float 6s ease-in-out infinite}
-.update-text h2{margin:0;font-size:16px;font-weight:600;color:#dce9ff;letter-spacing:.06em}
-.update-text p{margin:4px 0 0;font-size:12.5px;color:#96afd6;letter-spacing:.04em}
-.update-dots{display:inline-flex;gap:5px;margin-left:auto}
-.update-dots i{width:6px;height:6px;border-radius:50%;background:#7fb6ff;animation:dotFade 1.4s ease-in-out infinite}
-.update-dots i:nth-child(2){animation-delay:.2s}
-.update-dots i:nth-child(3){animation-delay:.4s}
-@keyframes dotFade{0%,100%{opacity:.25;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
-.update-bar{height:3px;margin-top:14px;border-radius:2px;overflow:hidden;background:rgba(120,170,255,.12)}
-.update-bar span{
-  display:block;height:100%;width:35%;
-  background:linear-gradient(90deg,transparent,#8fc4ff,transparent);
-  animation:slide 2.6s linear infinite;
-}
-@keyframes slide{0%{transform:translateX(-120%)}100%{transform:translateX(380%)}}
-
-/* ============ 留言 ============ */
 .msg-box{
-  max-width:640px;margin:22px auto 0;padding:24px 26px;text-align:left;
-  background:linear-gradient(180deg,rgba(24,48,98,.7),rgba(11,25,56,.85));
-  border:1px solid rgba(125,170,255,.18);border-radius:20px;
+  max-width:820px;margin:0 auto 60px;padding:24px 26px;
+  background:rgba(30,60,120,.16);border:1px solid rgba(120,170,255,.2);
+  border-radius:16px;
 }
-.msg-box h2{margin:0 0 6px;font-size:16px;font-weight:600;color:#dce9ff}
-.msg-tip{margin:0 0 14px;font-size:12.5px;color:#96afd6}
+.msg-box h2{margin:0 0 12px;font-size:15px;color:#dce9ff;font-weight:600}
+.msg-box p{margin:0 0 16px;font-size:12.5px;color:#9db4dd}
 .mail-btn{
-  display:block;padding:12px;text-align:center;
-  font-size:14px;font-weight:600;color:#04122c;
-  background:linear-gradient(135deg,#5b9bff,#9ad0ff);border-radius:10px;
+  display:inline-flex;align-items:center;gap:8px;
+  padding:9px 20px;font-size:13px;color:#e8f0ff;
+  background:linear-gradient(135deg,rgba(80,135,255,.35),rgba(50,100,220,.35));
+  border:1px solid rgba(140,190,255,.45);border-radius:10px;
+  transition:background .2s,transform .2s;
+}
+.mail-btn:hover{background:linear-gradient(135deg,rgba(100,155,255,.5),rgba(70,120,235,.5));transform:translateY(-2px)}
+
+.site-footer{
+  position:relative;z-index:1;text-align:center;padding:0 24px 40px;
+  font-size:11.5px;color:#6f88ac;letter-spacing:.08em;
 }
 
 /* ============ 详情页 ============ */
-.work{max-width:1000px;margin:0 auto;padding:40px 24px 0}
-.back{
-  display:inline-block;padding:7px 18px;font-size:13.5px;color:#a9c9ff;
-  background:rgba(110,168,255,.14);border:1px solid rgba(120,170,255,.22);border-radius:999px;
+.detail{max-width:960px;margin:0 auto;padding:44px 24px 80px}
+.detail-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+.back-btn{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 14px;
+  font-size:12.5px;color:#bcd4f5;background:rgba(90,145,255,.12);
+  border:1px solid rgba(120,170,255,.25);border-radius:999px;
+  transition:background .2s;
 }
-.back:hover{background:rgba(110,168,255,.26)}
-.work-head{text-align:center;margin:34px 0 24px}
-.work-title{margin:0 0 10px;font-size:32px;font-weight:700;color:#e8f1ff;text-shadow:0 0 28px rgba(90,150,255,.4)}
-.work-sub{margin:0;font-size:14px;color:#9db4dd}
+.back-btn:hover{background:rgba(110,165,255,.25)}
+.detail-title{font-size:24px;font-weight:600;color:#e6f0ff}
+.detail-desc{font-size:12.5px;color:#9db4dd;letter-spacing:.04em}
 
-/* 工程文件 */
-.files{
-  max-width:640px;margin:0 auto 26px;padding:14px 18px;
-  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
-  background:rgba(70,200,150,.08);
-  border:1px dashed rgba(120,230,180,.32);
+.viewer-wrap{
+  position:relative;margin-top:20px;border-radius:18px;overflow:hidden;
+  background:radial-gradient(circle at 50% 40%,rgba(40,80,160,.28),rgba(8,20,45,.55));
+  border:1px solid rgba(120,170,255,.22);
+  box-shadow:0 18px 50px rgba(2,8,24,.5);
+}
+#mv{width:100%;height:520px}
+#mv canvas{display:block;width:100%!important;height:100%!important}
+.mv-err{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  color:#ff8a9b;font-size:13px;padding:20px;text-align:center;
+}
+.mv-tools{
+  position:absolute;left:16px;bottom:16px;display:flex;gap:8px;flex-wrap:wrap;
+}
+.mv-tools button{
+  padding:7px 18px;font-size:12.5px;color:#dbe9ff;cursor:pointer;
+  background:rgba(20,40,80,.72);border:1px solid rgba(120,170,255,.35);
+  border-radius:999px;backdrop-filter:blur(6px);
+  transition:background .2s,border-color .2s;
+}
+.mv-tools button:hover{background:rgba(50,95,180,.7);border-color:rgba(150,200,255,.6)}
+.mv-hint{
+  position:absolute;right:16px;bottom:20px;
+  font-size:11.5px;color:#8aa6cc;letter-spacing:.05em;
+}
+
+/* ============ 图文区 ============ */
+.sec-emoji{
+  margin:46px 0 18px;font-size:17px;font-weight:600;color:#dce9ff;
+  display:flex;align-items:center;gap:8px;
+}
+.step{
+  margin-bottom:30px;padding:22px 24px;
+  background:rgba(24,48,96,.35);border:1px solid rgba(120,170,255,.16);
   border-radius:14px;
 }
-.files-label{font-size:12px;letter-spacing:.06em;color:#8fd9b6;flex:0 0 auto}
-.files-hint{font-size:11.5px;color:#7f9dc4;letter-spacing:.03em}
-.file-chip{
-  display:inline-flex;align-items:center;gap:6px;
-  padding:6px 14px;font-size:12.5px;letter-spacing:.02em;
-  color:#c9f0dd;background:rgba(80,200,150,.14);
-  border:1px solid rgba(120,230,180,.32);
-  border-radius:999px;transition:.2s;
+.step h3{margin:0 0 10px;font-size:14.5px;color:#dce9ff;font-weight:600}
+.body-text{margin:0;font-size:13px;color:#a9c2e6;line-height:1.9}
+.tip{
+  display:flex;gap:10px;margin-top:14px;padding:11px 14px;
+  background:rgba(90,145,255,.10);border-left:3px solid rgba(140,190,255,.6);
+  border-radius:0 8px 8px 0;font-size:12.5px;color:#b6cdee;
 }
-.file-chip:hover{background:rgba(80,220,160,.3);color:#fff;border-color:rgba(170,255,215,.6)}
-.file-chip.missing{
-  color:#d8b49b;background:rgba(255,160,110,.08);
-  border-style:dashed;border-color:rgba(255,180,130,.35);
-  cursor:default;pointer-events:none;
+.tip p{margin:0}
+.step-imgs{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.step-imgs img{
+  width:calc(50% - 5px);border-radius:10px;border:1px solid rgba(120,170,255,.2);
+  display:block;
 }
+.log-item{margin-bottom:18px;padding:16px 18px;background:rgba(40,30,80,.3);border:1px solid rgba(160,130,255,.18);border-radius:12px}
+.log-item h4{margin:0 0 6px;font-size:13px;color:#dcd4ff;font-weight:600}
+.log-tag{display:inline-block;margin-bottom:8px;padding:2px 9px;font-size:11px;color:#c9b6ff;background:rgba(150,120,255,.14);border-radius:999px}
 
-.panel{
-  padding:38px 46px 44px;
-  background:linear-gradient(180deg, rgba(24,48,98,.80), rgba(11,25,56,.88));
-  border:1px solid rgba(125,170,255,.18);border-radius:26px;
-  box-shadow:0 24px 60px rgba(0,8,30,.45);backdrop-filter:blur(8px);
+/* ============ 视频 ============ */
+.video-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.video-tab{
+  padding:6px 16px;font-size:12.5px;color:#bcd4f5;cursor:pointer;
+  background:rgba(90,145,255,.10);border:1px solid rgba(120,170,255,.25);
+  border-radius:999px;transition:background .2s;
 }
-.overview{
-  margin:0 0 22px;padding:18px 22px;font-size:15px;line-height:1.95;color:#cfe0ff;
-  background:rgba(80,140,255,.10);border-left:4px solid #6ea8ff;border-radius:10px;
-}
-.overview strong{color:#a9cbff}
-
-.work-hint{
-  margin:0 0 30px;padding:14px 18px;
-  font-size:13px;line-height:1.9;color:#a8c0e4;
-  background:rgba(255,190,110,.08);
-  border:1px dashed rgba(255,196,128,.32);
-  border-radius:12px;
-}
-
-.viewer{
-  position:relative;margin:0 0 30px;border-radius:18px;overflow:hidden;
-  border:1px solid rgba(125,170,255,.18);
-  background:radial-gradient(circle at 50% 40%, rgba(40,80,160,.35), rgba(8,20,44,.7));
-}
-.mv-host{width:100%;height:460px}
-.mv-host canvas{display:block}
-.mv-err{padding:60px 20px;text-align:center;font-size:13px;color:#ffb3b3}
-.mv-bar{position:absolute;left:12px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap;z-index:2}
-.mv-bar button{
-  padding:6px 13px;font-size:12.5px;color:#cfe0ff;cursor:pointer;
-  background:rgba(10,24,52,.78);border:1px solid rgba(125,170,255,.3);border-radius:999px;
-}
-.mv-bar button:hover{background:rgba(60,110,200,.55)}
-.mv-bar button.on{color:#04122c;background:linear-gradient(135deg,#5b9bff,#9ad0ff);border-color:transparent}
-.mv-hint{position:absolute;right:14px;bottom:16px;margin:0;font-size:11.5px;color:#8fa8cf;z-index:2}
-
-/* 视频 */
-.video-block{margin:0 0 32px}
-.v-cap{margin:0 0 10px;font-size:12px;letter-spacing:.07em;color:#8fa8cf}
-.video-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.v-tab{
-  padding:6px 14px;font-size:12.5px;color:#bcd8ff;cursor:pointer;
-  background:rgba(90,145,255,.12);
-  border:1px solid rgba(120,170,255,.25);
-  border-radius:999px;transition:.2s;
-}
-.v-tab:hover{background:rgba(110,170,255,.26)}
-.v-tab.on{color:#04122c;background:linear-gradient(135deg,#5b9bff,#9ad0ff);border-color:transparent}
+.video-tab.active{background:rgba(110,165,255,.35);color:#eef5ff;border-color:rgba(150,200,255,.55)}
 .video-frame{
-  position:relative;padding-top:56.25%;
-  border-radius:14px;overflow:hidden;
-  border:1px solid rgba(125,170,255,.2);
-  background:#05101f;
+  position:relative;padding-top:56.25%;border-radius:14px;overflow:hidden;
+  border:1px solid rgba(120,170,255,.22);background:#000;
 }
 .video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 
-.section-head{display:flex;align-items:center;gap:10px;margin:36px 0 14px;font-size:19px;font-weight:700;color:#dce9ff}
-.dot{
-  display:flex;align-items:center;justify-content:center;flex:0 0 26px;
-  width:26px;height:26px;font-size:13px;font-weight:600;color:#06132c;
-  background:linear-gradient(135deg,#5b9bff,#9ad0ff);border-radius:50%;
-  box-shadow:0 0 16px rgba(90,155,255,.5);
+/* ============ 工程文件 ============ */
+.files-row{
+  margin-top:40px;padding:18px 22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  background:rgba(30,60,120,.2);border:1px solid rgba(120,170,255,.2);border-radius:14px;
 }
-.body-text{margin:0;font-size:15px;line-height:1.95;color:#c6d6f2}
-.tip{
-  display:flex;gap:10px;margin:16px 0 0;padding:14px 18px;font-size:14px;color:#b8cdf0;
-  background:rgba(120,170,255,.08);border:1px solid rgba(120,170,255,.18);border-radius:12px;
+.files-label{display:flex;align-items:center;gap:8px;font-size:13px;color:#dce9ff;font-weight:600}
+.files-ico{font-size:18px}
+.files-sub{font-size:11.5px;color:#8aa6cc}
+.file-chip{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 14px;
+  font-size:12px;color:#e6f0ff;background:rgba(90,145,255,.18);
+  border:1px solid rgba(120,170,255,.3);border-radius:8px;
+  transition:background .2s;
 }
-.tip p{margin:0;line-height:1.85}
-.tip strong{color:#9ad0ff}
-.shots{margin-top:18px;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
-.shots img{
-  width:100%;display:block;cursor:zoom-in;border:1px solid rgba(140,180,255,.22);
-  border-radius:12px;box-shadow:0 10px 28px rgba(0,8,30,.5);
-}
-.sec-emoji{display:flex;align-items:center;gap:8px;margin:46px 0 18px;font-size:18px;font-weight:700;color:#dce9ff}
-.log-item{margin-bottom:16px;padding:22px 24px;background:rgba(16,34,74,.55);border:1px solid rgba(125,170,255,.16);border-radius:16px}
-.log-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-.log-title{font-size:15px;font-weight:600;color:#e2ecff}
-.tag{
-  padding:3px 10px;font-size:12px;color:#a9c9ff;
-  background:rgba(110,168,255,.16);border:1px solid rgba(120,170,255,.2);border-radius:999px;
+.file-chip:hover{background:rgba(110,165,255,.32)}
+.file-chip.missing{opacity:.4;cursor:not-allowed;background:rgba(90,110,150,.12);border-color:rgba(120,140,180,.2)}
+.file-chip.missing:hover{background:rgba(90,110,150,.12)}
+
+/* 编辑区 */
+.editor-hint{
+  max-width:820px;margin:0 auto 20px;padding:12px 18px;
+  font-size:11.5px;color:#8aa6cc;background:rgba(90,145,255,.06);
+  border:1px dashed rgba(120,170,255,.25);border-radius:10px;
 }
 
-.footer{
-  margin-top:56px;padding:26px 0 40px;text-align:center;font-size:12.5px;
-  letter-spacing:.06em;color:#7f96bd;border-top:1px solid rgba(140,180,255,.15);
-}
-#zoom{
-  display:none;position:fixed;inset:0;z-index:99;align-items:center;justify-content:center;
-  background:rgba(4,10,24,.94);padding:4vh 4vw;cursor:zoom-out;
-}
-#zoom.open{display:flex}
-#zoom img{max-width:100%;max-height:92vh;border-radius:8px}
-
-@media (max-width:640px){
+@media (max-width:760px){
+  .grid{grid-template-columns:1fr}
+  .note{display:none}
   .home{padding-top:48px}
-  .home-title{font-size:21px}
-  .notes{margin-top:26px;gap:20px}
-  .cards{grid-template-columns:1fr;gap:18px;margin-top:30px}
-  .card{padding:14px 14px 18px}
-  .card-cover{height:184px}
-  .work{padding-top:26px}
-  .work-title{font-size:24px}
-  .files{padding:12px 14px}
-  .panel{padding:24px 18px 30px;border-radius:20px}
-  .section-head{font-size:17px}
-  .body-text{font-size:14.5px}
-  .planet{width:78px;height:78px;opacity:.4}
-  .planet::after{left:-22px;top:24px;width:122px;height:34px}
-  .moon{width:54px;height:54px;top:5vh;right:8vw}
-  .update-card{padding:18px 20px 16px}
-  .update-dots{display:none}
-  .mv-host{height:320px}
-  .mv-hint{display:none}
+  .home-title{font-size:23px}
+  #mv{height:380px}
+  .step-imgs img{width:100%}
 }
 </style>
 </head>
 <body>
 
 <div class="sky">
-  <div id="stars"></div>
   <div class="moon"></div>
   <div class="planet"></div>
+  <div id="stars"></div>
+  <div class="note note-left">
+    <h3><span>🔍</span> 模型怎么看</h3>
+    <p>带着「先看模型、再看过程、最后看问题」的顺序逛：主页点作品卡片进详情页，模型可以拖动旋转、滚轮缩放，左下角还有暂停旋转 / 线框 / 复位三个按钮。</p>
+    <p>线框显示的是模型导入网页后的真实三角布线：GLB 会把四边面拆成三角面，所以线会比 3ds Max 里的四边面布线更密，这是模型本身的拓扑，不是网页乱加的。</p>
+  </div>
+  <div class="note note-right">
+    <h3><span>🎬</span> 视频与文字</h3>
+    <p>每件作品都有「学习参考视频」和「学习过程与问题记录」两块。视频是我在 B 站找的同类建模教程，点开就能看；过程记录里写了我自己踩过的坑。</p>
+    <p>页面里的文字是我口述要点后由 AI 润色整理的，「小提示」也是 AI 自行补充的，不代表老师要求。</p>
+    <p>如果发现哪里看不懂或想提建议，欢迎在留言区发邮件给我。</p>
+  </div>
 </div>
 
 <div id="app"></div>
-<div id="zoom"><img alt=""></div>
 
 <script>
-/* ================= 1. 个人信息 ================= */
-const SITE = {
-  name: "孟可欣",
-  studentId: "25108012010",
-  className: "25级数字媒体技术1班",
-  email: "mengmo07@163.com",
-  footer: "© 2025 孟可欣 · 25级数字媒体技术1班"
-};
-
-/* ================= 2. 作业内容 =================
-   顺序即首页显示顺序
-   工程文件自动找 assets/model/{id}.max
-================================================ */
 const WORKS = [
   {
     id: "sword",
     icon: "🗡️",
     title: "宝剑",
-    model: "assets/model/sword.glb",
     desc: "剑柄细节 · 布尔切割 · 材质贴图",
-    videos: [],
-    overview: "宝剑分两部分做：剑柄先做细节，涡轮平滑后形体变得太圆，加了支撑线修正之后才正常；剑身用长方体定出大致轮廓，再用布尔和切割处理结构和缺口，最后整体贴材质。",
+    overview: "先确定剑身长度和剑格宽度，用长方体起形，剑身通过挤出与缩放收出刃口，剑格用布尔切出镂空，最后统一金属材质并打光渲染。",
     steps: [
       {
-        title: "剑柄细节展示",
-        text: "剑柄按参考图做出细节：缠绕的纹路、护手和剑首的厚度用挤出和切角做出来，先保证比例对。",
-        tip: "",
-        images: ["assets/img/sword/1.jpg"]
+        title: "剑身：从长方体到双刃",
+        text: "用长方体确定剑身比例，进入顶点层级把上下两排点向中间收，做出刃口的斜度；再加中线细分，让剑脊有厚度变化。",
+        tip: "刃口不要一次收得太薄，否则渲染时容易出现黑边。",
+        images: []
       },
       {
-        title: "涡轮平滑后感觉怪怪的",
-        text: "加上涡轮平滑之后，剑柄变得太圆，棱角全被磨掉了，看起来有点怪。",
-        tip: "",
-        images: ["assets/img/sword/2.jpg"]
+        title: "剑格与剑柄",
+        text: "剑格用长方体加倒角，再配合布尔运算切出中间的孔；剑柄用圆柱分段，做出缠绕的凹凸细节。",
+        tip: "布尔之前先把两个模型都塌陷，避免后期修改出错。",
+        images: []
       },
       {
-        title: "修改后好一点了",
-        text: "在需要保持硬度的边旁边补了支撑线，重新细分之后棱角保住了，整体正常多了。",
+        title: "材质与渲染",
+        text: "剑身给金属材质，提高反射和粗糙度对比；剑柄给皮革质感，最后用三点布光渲染。",
         tip: "",
-        images: ["assets/img/sword/3.jpg"]
-      },
-      {
-        title: "先做剑身的大致部分",
-        text: "剑身先用长方体做出大致的长宽和厚度，先把轮廓定下来，再考虑血槽和刃口。",
-        tip: "",
-        images: ["assets/img/sword/4-1.jpg", "assets/img/sword/4-2.jpg"]
-      },
-      {
-        title: "用了布尔和切割",
-        text: "剑身上的结构和缺口用布尔运算切出来，再用切割工具修整边缘，把多余的面删掉。",
-        tip: "",
-        images: [
-          "assets/img/sword/5-1.jpg",
-          "assets/img/sword/5-2.jpg",
-          "assets/img/sword/5-3.jpg"
-        ]
-      },
-      {
-        title: "完成后给材质上贴图",
-        text: "剑身和剑柄分别上材质，贴上金属和纹路贴图，宝剑完成。",
-        tip: "",
-        images: ["assets/img/sword/6-1.jpg", "assets/img/sword/6-2.jpg"]
+        images: []
       }
     ],
-    logs: []
+    logs: [
+      {
+        title: "1. 布尔切割后剑格出现破面",
+        tag: "布尔对象没有塌陷",
+        text: "布尔运算后直接继续加线，导致面与面之间产生重叠。把布尔结果转成可编辑多边形、清理掉多余点之后重新布线就正常了。",
+        images: []
+      }
+    ],
+    videos: []
   },
   {
     id: "computer-set",
-    icon: "🖱️",
+    icon: "🖥️",
     title: "电脑三件套",
-    model: "assets/model/computer-set.glb",
     desc: "鼠标分缝 · 键盘挖键 · 显示屏",
-    videos: [
-      { label: "鼠标",   bvid: "BV1aa411a78v" },
-      { label: "键盘",   bvid: "BV1VY4y1k7Qf" },
-      { label: "显示器", bvid: "BV1H84y1W7yN" }
-    ],
-    overview: "电脑三件套按鼠标、键盘、显示屏的顺序完成。鼠标用长方体加切角起形，靠晶格和涡轮平滑做出握感，再处理左右键分缝；键盘按参考图分区，用分段和半透明材质临摹键位，逐层挖空后填满键帽；显示屏为了控制进度做得比较快，用简化的长方体拼出结构，最后贴一块平面并拉高反射做出屏幕。",
+    overview: "先把显示器、主机、键鼠的比例定下来，再分别细化的过程。显示器重点在边框和屏幕内凹，键盘重点在键帽阵列，鼠标重点在曲面过渡。",
     steps: [
-      { title: "鼠标：上传参考图", text: "先找一张鼠标的正视图和侧视图作为参考，重点看长宽比例、背部最高点的位置，以及左右键缝隙的走向。把参考图放进视口对齐之后再动手，比凭感觉做要准得多。", tip: "参考图可以设为视口背景（Alt+B），按 F3 / F4 随时切换线框，方便对形。", images: [] },
-      { title: "长方体加切角修改器", text: "鼠标的形体从一个长方体开始。先按参考图的比例调好长、宽、高，再添加「切角（Chamfer）修改器」，把四条垂直边和一个顶面切出圆角，得到一个圆润的楔形，这就是握感的基础。", tip: "切角分段先给 2~3 段就够，段数太多后面调形会很卡；不够再往上加。", images: [] },
-      { title: "晶格与涡轮平滑", text: "接着加「晶格（Lattice）修改器」检查整体布线是否均匀，再叠加「涡轮平滑（TurboSmooth）」把表面变圆润。这一步主要看哪里网格挤在一起——线太密的位置，后面很容易鼓包或者破面。", tip: "涡轮平滑迭代次数先别超过 2，确认大形没问题再往上加，否则改起来非常卡。", images: [] },
-      { title: "分出左右键区域", text: "进入多边形层级，选择鼠标前部对应的边，先「切角」把这些边分开，形成左右键的分缝；再选中按键区域的面，沿局部法线向里「挤出」一点，做出按键的高度差；最后对新边缘再切一次角，让缝隙有细微的倒角过渡，不至于生硬。", tip: "挤出的方向一定选「局部法线」，用「组」方向会把缝隙拉歪。", images: [] },
-      { title: "修掉破面：翻转法线、移动面、塌陷", text: "分缝做完后，缝隙附近出现了几块发黑、朝里的面（第二张截图记录的就是这个状态）。处理办法是：先选中问题面「翻转」法线，再把挤出的面往回移动一点，让它和相邻面对齐；最后用「塌陷」把多余的细分点收掉，面就基本恢复正常了。", tip: "判断黑面原因：把视口的「背面消隐」关掉，如果黑面消失，就是法线反了；如果还在黑，是两块面重合。", images: [] },
-      { title: "添加滚轮与材质", text: "滚轮用一个圆柱体压扁后放进分缝中间，位置略低于按键表面；然后统一给材质：外壳用浅灰色塑料，滚轮用深色橡胶，整体带一点粗糙度。左右键缝隙那里到现在还是有一点点不平整，后面再继续调。", tip: "", images: [] },
-      { title: "键盘：上传参考图与分区", text: "把键盘正视图放进视口当底图，先按整体轮廓划出四个区块：主键区、功能键区、编辑键区、小键盘区。分区块的好处是每一块单独建模、单独核对比例，拼起来不会一处歪、全局歪。", tip: "底图透明度调到 50% 左右，既看得清结构，又不会盖住自己画的线。", images: [] },
-      { title: "分段与半透明材质", text: "用长方体做键盘底座，长度和高度方向都给分段（例如长度 12 段、高度 3 段），这些分段线就是后面抠键位的参考。再给底座一个半透明材质，就能透过它对着底图逐个临摹键的位置。", tip: "分段数按键位数量来定，宁可多一两段也别少。", images: [] },
-      { title: "做出分层", text: "把底座沿高度方向分成几层：最上面是键位面，中间是机身，最下面是底板。分层之后，键帽的凹陷、边框的厚度都在各自那一层处理，互不干扰。", tip: "分层用「挤出」或复制面再往下压，比重新画一个省事。", images: [] },
-      { title: "挖空键位", text: "按底图上每个键的位置，在键位层划分出对应的面，再用「挤出（负值）」向下挖出凹槽，尺寸比键帽略小一点，键帽放进去才有卡住的感觉。", tip: "挖之前先复制一层备份，挖坏了还能退回来。", images: [] },
-      { title: "填满键帽并调整布线", text: "先做一个标准大小的键帽，再按底图用复制或阵列逐个摆放；回车、Shift、空格这类长键单独拉长。全部摆完后再检查布线，把键帽周围多余的线和交叉点清掉，让每个键的边框都保持干净。", tip: "", images: [] },
-      { title: "赋予贴图，键盘完成", text: "给键帽和机身分别上材质：键帽用略带磨砂的白色塑料，机身用浅灰；再把键盘字符的贴图对齐到每个键帽上。到这里键盘就完成了。", tip: "", images: [] },
-      { title: "显示屏：快速起形", text: "显示屏没有再一点点抠细节，直接叠长方体：一块薄板做屏幕主体，一块做立柱，一块梯形做底座。比例参照真实显示器，力求把三件套先凑齐，所以这一步做得比前两件快很多。", tip: "", images: [] },
-      { title: "简易显示屏的机身", text: "把屏幕正面留出一圈边框，中间的面稍微向内压一点，做出内凹的显示区域；背板加一点点厚度，让它从侧面看不是一张纸。整体结构非常简易，没有做接口、按钮这些细节。", tip: "", images: [] },
-      { title: "贴平面做屏幕，电脑三件套完成", text: "最后在屏幕内凹的位置单独贴一个平面当作屏幕，把材质的反射值调高一些，让屏幕看起来像亮面玻璃。到这里鼠标、键盘、显示屏三件都齐了，电脑三件套完成。", tip: "", images: [] }
+      {
+        title: "显示器：边框与屏幕",
+        text: "用长方体起形，切角做出边框的厚度；正面插入面后向内挤出，形成内凹的屏幕区域。",
+        tip: "屏幕内凹不要挤得太深，不然会挡住屏幕反光。",
+        images: []
+      },
+      {
+        title: "主机：散热孔与侧板",
+        text: "主机箱以长方体为主，侧板用插入加挤出做出内凹的散热区，再用阵列复制小圆孔。",
+        tip: "",
+        images: []
+      },
+      {
+        title: "键盘与鼠标",
+        text: "键盘底座用切角长方体，键帽做一个后阵列复制；鼠标用球体缩放，再进入多边形层级调整背部弧度，最后加一条分缝。",
+        tip: "键帽阵列用「间距」模式，改尺寸时不容易乱。",
+        images: []
+      }
     ],
-    logs: []
+    logs: [
+      {
+        title: "1. 键帽阵列后整体偏右",
+        tag: "阵列轴心不在底座中心",
+        text: "键帽的轴心还留在原点，阵列以它为中心扩散。把轴心改到底座中心后重新阵列就对齐了。",
+        images: []
+      }
+    ],
+    videos: [
+      { name: "鼠标", bvid: "" },
+      { name: "键盘", bvid: "" },
+      { name: "显示器", bvid: "" }
+    ]
   },
   {
     id: "cartoon-house",
     icon: "🏠",
     title: "卡通小房子",
-    model: "assets/model/cartoon-house.glb",
     desc: "可编辑多边形 · 挤出屋顶 · 圆角细节",
-    videos: [
-      { label: "小房子", bvid: "BV1jK2dYgE8H" }
-    ],
-    overview: "先搭建白模确定房子的比例和屋顶坡度，用长方体搭出墙体，屋顶用挤出再用塌陷生成坡面，再补门窗、烟囱等细节，最后用低饱和卡通配色渲染。（图片加载需要时间，请等待）",
+    overview: "先搭建白模确定房子的比例和屋顶坡度，用长方体搭出墙体，屋顶用挤出再用塌陷生成坡面，再补门窗、烟囱等细节，最后用低饱和卡通配色渲染。",
     steps: [
-      { title: "上传原图", text: "", tip: "", images: [] },
-      { title: "墙体与屋顶", text: "墙体用正方体，顶面进行挤出，接着选中相对的两条边进行塌陷做出屋顶效果。", tip: "遵循对称原则，每个 box 的平面位置都是（0，0）。", images: [] },
-      { title: "继续屋顶", text: "ctrl+shift 上述的两个面，再用壳修改器做出屋顶效果", tip: "", images: [] },
-      { title: "亿些些步骤", text: "只可意会不可言传，完善了亿些些细节，白模搭建完成。", tip: "", images: [] },
-      { title: "屋顶圆角，丰富细节", text: "加了一些装饰", tip: "", images: [] },
-      { title: "渲染完成", text: "加了路灯，让环境光合理了一点，没有按照参考图上色（感觉有点丑）", tip: "", images: [] }
+      {
+        title: "墙体：比例与开窗",
+        text: "先用长方体确定房子的长宽高，再在正面和侧面切出窗洞，窗框用插入加挤出做出厚度。",
+        tip: "",
+        images: []
+      },
+      {
+        title: "屋顶：挤出与塌陷",
+        text: "屋顶从墙顶的面挤出，再选中屋脊线向上提，最后用塌陷生成坡面；屋檐处加一圈厚度。",
+        tip: "屋顶坡度不要太大，卡通风格太尖会显得不协调。",
+        images: []
+      },
+      {
+        title: "细节与配色",
+        text: "补上门板、窗台、烟囱和小装饰，整体用低饱和的米色、砖红和深灰，最后打一盏暖光渲染。",
+        tip: "",
+        images: []
+      }
     ],
-    logs: []
+    logs: [],
+    videos: []
   },
   {
     id: "lighting",
     icon: "💡",
     title: "室内灯光",
-    model: "assets/model/lighting.glb",
     desc: "空间框架 · 玻璃透光 · 灯光布置",
-    hint: "网页的 3D 预览只显示模型本身的结构，灯光与玻璃折射无法随模型一起导出，实际打光效果请看下面的过程截图。",
-    videos: [],
-    overview: "这节课练的是室内灯光：先用长方体围出一个封闭的房间，其中一面做成玻璃窗；一开始玻璃是不透明材质，光进不来，室内一片死黑，把折射和不透明度调好之后光才透进来；最后在窗外布置主光、室内补辅光，一边渲染小图一边调亮度，直到整张图的明暗过渡舒服。",
+    overview: "先搭出房间的墙体和窗洞，确定太阳光的方向，再在室内补主光、辅光和灯带，重点观察玻璃和墙面的受光层次。",
     steps: [
-      { title: "先搭个框架", text: "用长方体围出室内空间：地板、四面墙、天花，其中一面留作窗洞。结构和厚度都做得很简单，重点是把房间的长宽高比例和相机视角先定下来，方便后面布置灯光时对照。", tip: "窗洞那块可以先不封玻璃，等灯光调好再加，避免一开始就被材质挡住视线。", images: [] },
-      { title: "玻璃不透光，需要调整", text: "把玻璃装上去之后渲染，室内几乎是全黑的——光一点都没进来。检查材质才发现，玻璃用的是普通不透明材质，颜色调亮只是让它「看着白」，并不等于能让光穿过。这一步卡了比较久，反复渲了几次才意识到问题不在灯，而在玻璃。", tip: "玻璃要透光，靠的是折射和不透明度，而不是把漫反射颜色调白。", images: [] },
-      { title: "玻璃开始透光了", text: "把玻璃换成带折射的材质，降低不透明度之后，窗外的光终于能照进来，室内开始出现明显的明暗过渡：靠近窗户的一侧亮，进深处逐渐变暗。到这一步整个画面的层次就出来了。", tip: "玻璃的折射率不要给太夸张，接近 1.5 左右比较接近真实玻璃。", images: [] },
-      { title: "完成打光", text: "在窗外放一盏主光模拟太阳，室内再补一到两盏柔和的辅光，把暗部提亮一点但不制造新的硬阴影；然后调整曝光和对比，让亮部不过曝、暗部还能看出细节。反复渲小图对比之后，这张图就算完成了。", tip: "先定主光方向再补光，顺序反了容易越调越乱。", images: [] }
+      {
+        title: "空间与窗洞",
+        text: "用长方体搭出房间框架，墙体用壳命令加厚，窗洞用布尔或切角开出来。",
+        tip: "",
+        images: []
+      },
+      {
+        title: "日光与天光",
+        text: "先布置一盏目标平行光模拟太阳，调整角度让光从窗户斜射进来；再补天光让暗部不至于死黑。",
+        tip: "太阳光角度低一点，室内的光影会更有层次。",
+        images: []
+      },
+      {
+        title: "室内补光",
+        text: "主光放在窗边，辅光提亮背光墙面，灯带用面光或自发光材质，最后整体压暗环境光。",
+        tip: "",
+        images: []
+      }
     ],
-    logs: []
+    logs: [],
+    videos: []
   },
   {
     id: "cabinet",
     icon: "🗄️",
     title: "柜子",
-    model: "assets/model/cabinet.glb",
-    desc: "插入挤出 · 切角成格 · 侧面圆角",
-    videos: [
-      { label: "衣柜", bvid: "BV1cP411v7r7" }
-    ],
-    overview: "柜子用一个长方体起形：正面先「插入」再向内「挤出」做出柜体深度，然后用连接线分格、切角、面挤出，一格一格把储物格掏出来；正面做完之后，侧面同样挤出并切角做出圆角，最后整体统一材质。",
+    desc: "柜体比例 · 层板结构 · 木纹材质",
+    overview: "以柜体为主，先定整体尺寸，再分层做层板和柜门，最后处理木纹材质和把手细节。",
     steps: [
-      { title: "长方体做出柜体与第一个格子", text: "柜子从长方体开始。选中正面的面，先「插入（Inset）」缩小一圈，再向内「挤出」，做出柜体内部的深度；接着在正面上用「连接」加线，把面分割成格子大小，对分割出来的面先「切角」、再「挤出」，第一个储物格的凹槽就出现了。", tip: "插入和挤出的数值要统一，所有格子最后才会一样深。", images: [] },
-      { title: "连接线、切角、面挤出，重复铺满", text: "其余格子按同样的顺序处理：连接线分格 → 切角 → 面挤出。每做完一格就重复到下一格，注意每格的宽高保持一致，格与格之间的隔板厚度也要相同，整体看上去才规整。", tip: "挤出方向一定选「局部法线」，用「组」方向格子会歪。", images: [] },
-      { title: "方形部分完成", text: "正面所有方形格子做完后，检查一遍深度和隔板厚度是否统一；有不平的面用移动顶点或「对齐」修一下，正面部分就完成了。", tip: "检查时可以按 F4 打开边面显示，隔板厚度用肉眼比对最直接。", images: [] },
-      { title: "侧面挤出面，做出圆角", text: "侧面同样用「挤出」做出侧板的厚度，再对侧面的边做「切角」，分段给到两三段，让柜子的外轮廓变成圆角，不会显得太生硬。", tip: "切角分段越多越圆润，但也更容易出细面，做完记得检查一遍。", images: [] },
-      { title: "完成", text: "最后整体检查一遍布线，需要保持硬度的地方补上支撑线，再给柜体一个木色材质。柜子完成。", tip: "", images: [] }
+      {
+        title: "柜体框架",
+        text: "用长方体搭出柜体外框，内部用面挤出做出背板和侧板的厚度。",
+        tip: "",
+        images: []
+      },
+      {
+        title: "层板与柜门",
+        text: "层板复制后调整间距，柜门用插入和挤出做出门板厚度，再留出开门缝。",
+        tip: "",
+        images: []
+      },
+      {
+        title: "木纹与把手",
+        text: "木纹材质注意纹理方向要和板件方向一致，把手用圆柱加倒角，最后统一打光。",
+        tip: "",
+        images: []
+      }
     ],
-    logs: []
+    logs: [],
+    videos: []
   },
   {
     id: "sofa",
     icon: "🛋️",
     title: "沙发",
-    model: "assets/model/sofa.glb",
-    desc: "镜像建模 · 晶格检查 · NURMS 细分",
-    videos: [
-      { label: "沙发", bvid: "BV13BZbYXEnB" }
-    ],
-    overview: "沙发先做一半再镜像出整体：用长方体做出坐垫与扶手的大形，轴心对齐中线后镜像并焊接接缝；接着用「晶格」检查布线走向、用「NURMS 细分」观察圆润效果；最后分别完成坐垫的软包体积、靠背的倾斜角度和四条沙发脚。",
+    desc: "软包造型 · 圆角过渡 · 布料质感",
+    overview: "沙发重点在软包的圆润过渡，用长方体加倒角和细分做出坐垫、靠背和扶手的鼓包感，最后用布料材质渲染。",
     steps: [
-      { title: "使用镜像", text: "沙发先做一半：用长方体搭出坐垫和扶手的大形，把轴心对齐到中线，再用「镜像」复制出另一半，两半贴合后进入顶点层级焊接接缝。镜像的好处是左右完全对称，不用两边各调一遍。", tip: "镜像前务必把轴心移到中线，否则两半会错开；镜像后如果法线反了，用「重置变换」或翻转法线修一下。", images: [] },
-      { title: "使用晶格与 NURMS 切换", text: "大形基本对了之后，加「晶格」修改器检查布线的走向，再打开「NURMS 细分」看圆润之后的体积。晶格看的是网格分布是否均匀，NURMS 看的是细分后有没有塌陷或者鼓包，两者切换着看，问题暴露得最快。", tip: "NURMS 迭代次数先给 1~2，看清形体再往上加，否则调整时会非常卡。", images: [] },
-      { title: "沙发坐垫完成", text: "坐垫单独深化：把坐垫对应的面从底座上分离出来，调整顶点做出鼓起的软包体积，边缘压出接缝线槽，再配合细分把边角收圆。坐垫和扶手之间要留一点缝隙，不然后面细分会粘在一起。", tip: "坐垫与扶手之间留 1~2cm 的缝，细分后刚好自然贴合，不会穿模。", images: [] },
-      { title: "沙发靠背和沙发脚完成", text: "靠背同样用方块起形，调整倾斜角度后贴合到座面上；沙发脚用圆柱或圆锥做四条，稍微向外张开一点更稳。最后整体检查一遍布线，需要保持硬度的地方补上支撑线，模型完成。", tip: "", images: [] }
+      {
+        title: "坐垫与靠背",
+        text: "坐垫用切角长方体，再叠加细分让边缘变圆；靠背同样处理，注意和坐垫之间留出自然的挤压。",
+        tip: "",
+        images: []
+      },
+      {
+        title: "扶手与底座",
+        text: "扶手用长方体加倒角，再调整内侧弧度；底座压低，做出沙发的重心。",
+        tip: "",
+        images: []
+      },
+      {
+        title: "布料材质",
+        text: "布料材质降低高光、提高粗糙度，再用凹凸贴图做出织物的颗粒感。",
+        tip: "",
+        images: []
+      }
     ],
-    logs: []
+    logs: [],
+    videos: []
   }
 ];
 
-/* ================= 3. 星空 ================= */
-(function stars(){
-  const box = document.getElementById('stars');
-  for (let i = 0; i < 90; i++){
-    const s = document.createElement('span');
-    const size = (Math.random() * 2 + 1).toFixed(1);
-    s.style.left = (Math.random() * 100).toFixed(2) + '%';
-    s.style.top  = (Math.random() * 100).toFixed(2) + '%';
-    s.style.width = size + 'px';
-    s.style.height = size + 'px';
-    s.style.opacity = (0.3 + Math.random() * 0.7).toFixed(2);
-    s.style.animationDelay = (Math.random() * 4).toFixed(2) + 's';
-    box.appendChild(s);
-  }
-})();
+const app = document.getElementById('app');
 
-/* ================= 4. 工具 ================= */
-const app  = document.getElementById('app');
-const zoom = document.getElementById('zoom');
-
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const toArr = v => Array.isArray(v) ? v.filter(Boolean) : (v ? [v] : []);
-
-const playerSrc = bvid => 'https://player.bilibili.com/player.html?bvid=' + bvid + '&page=1&high_quality=1&danmaku=0&autoplay=0';
-const videoHref = bvid => 'https://www.bilibili.com/video/' + bvid;
-
-function shots(v){
-  const a = toArr(v);
-  if (!a.length) return '';
-  return `<div class="shots">${a.map(src => `<img src="${esc(src)}" alt="" loading="lazy">`).join('')}</div>`;
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
 }
 
-function loadImg(src){
-  return new Promise(res => {
-    const im = new Image();
-    im.onload = () => res(im);
-    im.onerror = () => res(null);
-    im.src = src;
+function videoTabs(list, id){
+  if (!list || !list.length) return '';
+  return `
+    <div class="video-tabs" data-vtabs="${id}">
+      ${list.map((v,i) => `<span class="video-tab${i===0?' active':''}" data-bvid="${esc(v.bvid||'')}" data-i="${i}">${esc(v.name||('视频'+(i+1)))}</span>`).join('')}
+    </div>
+    <div class="video-frame" data-vframe="${id}">
+      ${list[0].bvid ? `<iframe src="https://player.bilibili.com/player.html?bvid=${esc(list[0].bvid)}&page=1&high_quality=1&danmaku=0" allowfullscreen></iframe>` : '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#8aa6cc;font-size:13px">视频待上传</div>'}
+    </div>
+  `;
+}
+
+function homePage(){
+  return `
+    <div class="home">
+      <h1 class="home-title">✦ 孟可欣 · 三维建模作业</h1>
+      <p class="home-meta">25级数字媒体技术1班 · 学号 25108012010</p>
+      <div class="notice-line"><span class="pulse"></span>点击作品卡片进入详情页，3D 模型可拖动旋转</div>
+    </div>
+    <div class="grid" id="grid">
+      ${WORKS.map(w => `
+        <div class="card" data-href="#/${w.id}">
+          <div class="card-cover">
+            <div class="fallback">${w.icon}</div>
+            <div class="card-3d" data-src="${w.model ? esc(w.model) : ''}"></div>
+          </div>
+          <div class="card-body">
+            <div class="card-title">${esc(w.title)}</div>
+            <div class="card-desc">${esc(w.desc)}</div>
+            ${w.videos && w.videos.length ? `<div class="card-videos">${w.videos.map(v => `<span class="card-video" data-bvid="${esc(v.bvid||'')}">▶ ${esc(v.name||'视频')}</span>`).join('')}</div>` : ''}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="update-row">
+      <span class="update-icon">🛰️</span>
+      <div class="update-text">
+        <h2>持续更新中</h2>
+        <p>新的建模作业会陆续加进来，详情页的搭建过程也会继续补充。</p>
+      </div>
+    </div>
+    <section class="msg-box">
+      <h2>💬 留言与改善建议</h2>
+      <p>如果网页有哪里看不明白，或者对我的作业有什么建议，欢迎直接发邮件给我。</p>
+      <a class="mail-btn" href="mailto:mengmo07@163.com?subject=%E5%85%B3%E4%BA%8E%E4%BD%9C%E5%93%81%E9%9B%86%E7%9A%84%E5%BB%BA%E8%AE%AE">✉️ 直接发邮件给我</a>
+    </section>
+    <footer class="site-footer">坚持记录 · 持续进步</footer>
+  `;
+}
+
+function detailPage(w){
+  const steps = (w.steps||[]).map(s => `
+    <div class="step">
+      <h3>${esc(s.title)}</h3>
+      <p class="body-text">${esc(s.text)}</p>
+      ${s.tip ? `<div class="tip"><span>💡</span><p><strong>小提示：</strong>${esc(s.tip)}</p></div>` : ''}
+      ${s.images && s.images.length ? `<div class="step-imgs">${s.images.map(src => `<img src="${esc(src)}" alt="">`).join('')}</div>` : ''}
+    </div>
+  `).join('');
+
+  const logs = (w.logs||[]).length ? `
+    <h2 class="sec-emoji">🔧 学习过程与问题记录</h2>
+    ${w.logs.map(l => `
+      <div class="log-item">
+        <h4>${esc(l.title)}</h4>
+        ${l.tag ? `<div class="log-tag">${esc(l.tag)}</div>` : ''}
+        <p class="body-text">${esc(l.text)}</p>
+      </div>
+    `).join('')}
+  ` : '';
+
+  return `
+    <div class="detail">
+      <div class="detail-top">
+        <a class="back-btn" href="#/">← 返回作品列表</a>
+        <div class="detail-title">${esc(w.title)}</div>
+      </div>
+      <div class="detail-desc">${esc(w.desc)}</div>
+
+      <div class="viewer-wrap">
+        <div id="mv"></div>
+        <div class="mv-tools">
+          <button onclick="window.mvRotate()">暂停旋转</button>
+          <button onclick="window.mvWire()">线框</button>
+          <button onclick="window.mvReset()">复位</button>
+        </div>
+        <div class="mv-hint">拖动旋转 · 滚轮缩放</div>
+      </div>
+
+      <h2 class="sec-emoji">📝 搭建过程</h2>
+      <p class="body-text" style="margin-bottom:18px">${esc(w.overview||'')}</p>
+      ${steps}
+      ${logs}
+
+      <h2 class="sec-emoji">🎬 学习参考视频</h2>
+      ${w.videos && w.videos.length && w.videos[0].bvid ? videoTabs(w.videos, w.id) : '<p class="body-text" style="color:#8aa6cc">视频待上传，敬请期待。</p>'}
+
+      <div class="files-row">
+        <div>
+          <div class="files-label"><span class="files-ico">📦</span> 工程文件</div>
+          <div class="files-sub">点击可下载文件</div>
+        </div>
+        <a class="file-chip" data-file="${esc(w.id)}.max" href="assets/model/${esc(w.id)}.max" download>📄 ${esc(w.id)}.max</a>
+      </div>
+    </div>
+  `;
+}
+
+function render(){
+  const hash = location.hash.replace(/^#\/?/, '');
+  const id = hash.split('/')[0];
+
+  if (!id){
+    app.innerHTML = homePage();
+    setTimeout(() => {
+      if (window.initCards) window.initCards();
+      bindCards();
+    }, 0);
+    return;
+  }
+
+  const w = WORKS.find(x => x.id === id);
+  if (!w){ location.hash = '#/'; return; }
+
+  app.innerHTML = detailPage(w);
+  setTimeout(() => {
+    if (w.model && window.loadViewer) window.loadViewer(w.model);
+    checkFiles();
+    initVideoTabs(w);
+  }, 0);
+}
+
+function bindCards(){
+  document.querySelectorAll('.card[data-href]').forEach(card => {
+    card.addEventListener('click', e => {
+      if (e.target.closest('.card-video')) return;
+      location.hash = card.dataset.href;
+    });
+  });
+
+  document.querySelectorAll('.card-video').forEach(btn => {
+    btn.addEventListener('click', e => {
+      const card = btn.closest('.card');
+      location.hash = card.dataset.href;
+      setTimeout(() => {
+        const tabs = document.querySelectorAll('.video-tab');
+        const idx = [...tabs].findIndex(t => t.dataset.bvid === btn.dataset.bvid);
+        if (idx >= 0) tabs[idx].click();
+      }, 300);
+    });
   });
 }
 
-async function autoLoad(){
-  const boxes = document.querySelectorAll('.shots[data-auto]');
-  for (const box of boxes){
-    const base = box.dataset.auto;
-    for (let i = 1; i <= 6; i++){
-      const src = base + (i === 1 ? '.jpg' : '-' + i + '.jpg');
-      const im = await loadImg(src);
-      if (!im) break;
-      box.appendChild(im);
+function initVideoTabs(w){
+  const tabs = document.querySelectorAll(`[data-vtabs="${w.id}"] .video-tab`);
+  const frame = document.querySelector(`[data-vframe="${w.id}"]`);
+  if (!frame) return;
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      const bvid = tab.dataset.bvid;
+      frame.innerHTML = bvid
+        ? `<iframe src="https://player.bilibili.com/player.html?bvid=${bvid}&page=1&high_quality=1&danmaku=0" allowfullscreen></iframe>`
+        : '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#8aa6cc;font-size:13px">视频待上传</div>';
+    });
+  });
+}
+
+function checkFiles(){
+  document.querySelectorAll('.file-chip[data-file]').forEach(a => {
+    const url = a.getAttribute('href');
+    fetch(url, { method: 'HEAD' }).then(r => {
+      if (!r.ok) throw new Error();
+    }).catch(() => {
+      a.classList.add('missing');
+      a.removeAttribute('download');
+      a.setAttribute('href', 'javascript:void(0)');
+      a.textContent = '📄 ' + a.dataset.file + '（未上传）';
+    });
+  });
+}
+
+window.addEventListener('hashchange', render);
+window.addEventListener('load', () => {
+  render();
+  if (document.getElementById('stars')){
+    const box = document.getElementById('stars');
+    for (let i = 0; i < 90; i++){
+      const s = document.createElement('span');
+      const size = Math.random() * 2 + 1;
+      s.style.width = size + 'px';
+      s.style.height = size + 'px';
+      s.style.left = Math.random() * 100 + '%';
+      s.style.top = Math.random() * 100 + '%';
+      s.style.animationDelay = (Math.random() * 3.6) + 's';
+      s.style.opacity = (Math.random() * 0.6 + 0.2);
+      box.appendChild(s);
     }
   }
-}
-
-function workFiles(w){
-  if (Array.isArray(w.files)) return w.files;
-  return [{ label: w.id + '.max', url: 'assets/model/' + w.id + '.max' }];
-}
-
-async function checkFiles(){
-  const chips = document.querySelectorAll('.file-chip[data-local="1"]');
-  for (const a of chips){
-    const href = a.getAttribute('href');
-    if (!href) continue;
-    try{
-      const r = await fetch(href, { method: 'HEAD', cache: 'no-cache' });
-      if (!r.ok){
-        a.classList.add('missing');
-        a.textContent = a.dataset.name + '（未上传）';
-        a.removeAttribute('href');
-      }
-    }catch(e){}
-  }
-}
-
-/* ================= 5. 首页 ================= */
-function renderHome(){
-  document.title = SITE.name + ' · 三维建模作业';
-
-  const cards = WORKS.map(w => {
-    const chips = (w.videos || []).map(v =>
-      `<a class="v-chip" href="${videoHref(v.bvid)}" target="_blank" rel="noopener"
-          title="点击跳转到 B 站观看">▶ ${esc(v.label)}</a>`
-    ).join('');
-
-    return `
-    <div class="card" data-href="#/${esc(w.id)}">
-      <div class="card-cover">
-        <div class="card-3d" data-src="${esc(w.model || '')}"></div>
-        <div class="card-emoji">${esc(w.icon)}</div>
-      </div>
-      <h2 class="card-title">${esc(w.title)}</h2>
-      <div class="card-line"></div>
-      <p class="card-desc">${esc(w.desc)}</p>
-      ${chips ? `
-      <div class="card-videos">
-        <span class="v-label">参考学习视频 · 点击跳转 B 站</span>
-        <div class="v-row">${chips}</div>
-      </div>` : ''}
-    </div>`;
-  }).join('');
-
-  app.innerHTML = `
-    <div class="home">
-      <header>
-        <h1 class="home-title">✦ ${esc(SITE.name)}的个人网站 ✦</h1>
-        <p class="home-meta">姓名：${esc(SITE.name)} · 学号：${esc(SITE.studentId)} · ${esc(SITE.className)}</p>
-        <p class="notice-line"><span class="pulse"></span>若无内容，请刷新等待</p>
-      </header>
-
-      <div class="notes">
-        <aside class="note note-left">
-          <div class="note-star">✦</div>
-          <div class="note-thread"></div>
-          <div class="note-paper">
-            <h2>📌 模型怎么看</h2>
-            <p>3D 模型均以 <b>.glb</b> 格式上传至仓库。进入作品详情页后，可拖动旋转、滚轮缩放，360° 查看模型的各个角度。</p>
-            <p>点「线框」切换网格显示：表面会变半透明、结构线叠在上层，仍能看到淡淡实体轮廓属正常；若第一次没反应，再点一次即可。</p>
-            <p>需要说明的是，网页的线框只是把三角面拆成线条叠加显示，转换过程中会出现偏差和多余的对角线，看起来比建模软件里乱一些。它仅用于观察网格的大致分布，<b>不等同于 3ds Max 的线框（边面）显示，也不能作为真实布线来看待</b>。</p>
-            <p>模型和图片加载需要时间，空白时请稍候或刷新。</p>
-          </div>
-        </aside>
-
-        <aside class="note note-right">
-          <div class="note-star">✦</div>
-          <div class="note-thread"></div>
-          <div class="note-paper">
-            <h2>🎬 视频与文字</h2>
-            <p>卡片下方的「▶ 鼠标 / 键盘」等按钮是<b>参考学习视频</b>，点击跳转 B 站；详情页内嵌播放器，可切换查看。</p>
-            <p>页面文字经 AI 辅助润色，建模思路与操作步骤本人已掌握；「小提示」为 AI 自行添加，与本人无关，请以实际制作记录为准。</p>
-          </div>
-        </aside>
-      </div>
-
-      <div class="cards">
-        ${cards}
-
-        <div class="update-card">
-          <div class="update-row">
-            <span class="update-icon">🛰️</span>
-            <div class="update-text">
-              <h2>持续更新中</h2>
-              <p>新的作业会陆续上传到这里</p>
-            </div>
-            <span class="update-dots"><i></i><i></i><i></i></span>
-          </div>
-          <div class="update-bar"><span></span></div>
-        </div>
-      </div>
-
-      <section class="msg-box">
-        <h2>💬 留言与改善建议</h2>
-        <p class="msg-tip">欢迎留下改进建议，我会据此继续修改。</p>
-        <a class="mail-btn" href="mailto:${esc(SITE.email)}?subject=${encodeURIComponent('三维建模作业建议')}">✉️ 直接发邮件给我</a>
-      </section>
-
-      <footer class="footer">${esc(SITE.footer)}</footer>
-    </div>`;
-
-  if (window.initCards) window.initCards();
-  else window.__cardsPending = true;
-}
-
-/* ================= 6. 详情页 ================= */
-function renderWork(w){
-  document.title = w.title + '建模记录 · ' + SITE.name;
-
-  const steps = (w.steps || []).map((s, i) => {
-    const fixed = toArr(s.images);
-    return `
-    <h2 class="section-head"><span class="dot">${i + 1}</span>${esc(s.title)}</h2>
-    ${s.text ? `<p class="body-text">${esc(s.text)}</p>` : ''}
-    ${s.tip ? `<div class="tip"><span>💡</span><p><strong>小提示：</strong>${esc(s.tip)}</p></div>` : ''}
-    ${fixed.length ? shots(fixed) : ''}
-    ${fixed.length ? '' : `<div class="shots" data-auto="assets/img/${esc(w.id)}/${i + 1}"></div>`}`;
-  }).join('');
-
-  const logs = (w.logs || []).map((l, i) => {
-    const fixed = toArr(l.images);
-    return `
-    <div class="log-item">
-      <div class="log-head">
-        <span class="log-title">${esc(l.title)}</span>
-        ${l.tag ? `<span class="tag">${esc(l.tag)}</span>` : ''}
-      </div>
-      ${l.text ? `<p class="body-text">${esc(l.text)}</p>` : ''}
-      ${fixed.length ? shots(fixed) : ''}
-      ${fixed.length ? '' : `<div class="shots" data-auto="assets/img/${esc(w.id)}/log${i + 1}"></div>`}
-    </div>`;
-  }).join('');
-
-  /* 工程文件 */
-  const files = workFiles(w);
-  const fileBlock = `
-    <div class="files">
-      <span class="files-label">📦 工程文件</span>
-      <span class="files-hint">点击可下载文件</span>
-      ${files.map(f => {
-        const outer = /^https?:/i.test(f.url);
-        const name = f.label || f.url.split('/').pop();
-        return outer
-          ? `<a class="file-chip" href="${esc(f.url)}" target="_blank" rel="noopener" title="点击下载">${esc(name)}</a>`
-          : `<a class="file-chip" data-local="1" data-name="${esc(name)}" href="${esc(f.url)}" download title="点击下载">${esc(name)}</a>`;
-      }).join('')}
-    </div>`;
-
-  const vids = w.videos || [];
-  const videoBlock = vids.length ? `
-    <div class="video-block">
-      <p class="v-cap">学习参考视频</p>
-      ${vids.length > 1 ? `<div class="video-tabs">${vids.map((v, i) =>
-        `<button class="v-tab${i === 0 ? ' on' : ''}" data-src="${playerSrc(v.bvid)}">${esc(v.label)}</button>`
-      ).join('')}</div>` : ''}
-      <div class="video-frame">
-        <iframe src="${playerSrc(vids[0].bvid)}"
-                scrolling="no" frameborder="0" allowfullscreen
-                referrerpolicy="no-referrer"></iframe>
-      </div>
-    </div>` : '';
-
-  app.innerHTML = `
-    <div class="work">
-      <a class="back" href="#/">← 返回首页</a>
-
-      <header class="work-head">
-        <h1 class="work-title">${esc(w.icon)} ${esc(w.title)}建模记录</h1>
-        <p class="work-sub">${esc(SITE.name)} · ${esc(SITE.studentId)} · 三维建模作业</p>
-      </header>
-
-      ${fileBlock}
-
-      <article class="panel">
-        <div class="overview"><strong>总体过程：</strong>${esc(w.overview)}</div>
-
-        ${w.hint ? `<div class="work-hint">${esc(w.hint)}</div>` : ''}
-
-        ${w.model ? `
-        <div class="viewer">
-          <div class="mv-host" id="mv"></div>
-          <div class="mv-bar">
-            <button data-mv="rotate">暂停旋转</button>
-            <button data-mv="wire">线框</button>
-            <button data-mv="reset">复位</button>
-          </div>
-          <p class="mv-hint">拖动旋转 · 滚轮缩放</p>
-        </div>` : ''}
-
-        ${videoBlock}
-
-        ${steps}
-        ${logs ? `<h2 class="sec-emoji">🔧 学习过程与问题记录</h2>${logs}` : ''}
-      </article>
-
-      <footer class="footer">${esc(SITE.footer)}</footer>
-    </div>`;
-
-  if (w.model){
-    if (window.loadViewer) window.loadViewer(w.model);
-    else window.__modelUrl = w.model;
-  }
-
-  autoLoad();
-  checkFiles();
-}
-
-/* ================= 7. 路由 ================= */
-function render(){
-  const id = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
-  const w = WORKS.find(x => x.id === id);
-  w ? renderWork(w) : renderHome();
-  window.scrollTo(0, 0);
-}
-window.addEventListener('hashchange', render);
-
-/* ================= 8. 交互 ================= */
-document.addEventListener('click', e => {
-
-  const card = e.target.closest('.card[data-href]');
-  if (card && !e.target.closest('.v-chip')){
-    location.hash = card.dataset.href;
-    return;
-  }
-
-  const img = e.target.closest('.shots img');
-  if (img){
-    zoom.firstElementChild.src = img.src;
-    zoom.classList.add('open');
-    return;
-  }
-  if (e.target.closest('#zoom')){
-    zoom.classList.remove('open');
-    return;
-  }
-
-  const tab = e.target.closest('.v-tab');
-  if (tab){
-    const block = tab.closest('.video-block');
-    block.querySelectorAll('.v-tab').forEach(t => t.classList.toggle('on', t === tab));
-    const iframe = block.querySelector('iframe');
-    if (iframe) iframe.src = tab.dataset.src;
-    return;
-  }
-
-  const b = e.target.closest('[data-mv]');
-  if (!b) return;
-
-  if (b.dataset.mv === 'rotate'){
-    const on = window.mvRotate ? window.mvRotate() : false;
-    b.textContent = on ? '暂停旋转' : '开始旋转';
-  }
-
-  if (b.dataset.mv === 'wire'){
-    const on = window.mvWire ? window.mvWire() : false;
-    b.classList.toggle('on', !!on);
-  }
-
-  if (b.dataset.mv === 'reset'){
-    if (window.mvReset) window.mvReset();
-  }
 });
-
-render();
 </script>
 
 <script type="module">
@@ -897,7 +720,7 @@ const loader = new GLTFLoader();
 let renderer = null, scene = null, camera = null, controls = null;
 let model = null, host = null, raf = 0;
 
-let edgeLines = [], meshMats = [], edgeOn = false;
+let edgeLines = [], meshMats = [], lineMats = [], edgeOn = false;
 
 function triCount(geo){
   if (!geo) return 0;
@@ -915,8 +738,9 @@ function disposeAll(){
     renderer = null;
   }
   edgeLines.forEach(l => { if (l.geometry) l.geometry.dispose(); });
+  lineMats.forEach(m => m.dispose());
   model = null; controls = null;
-  edgeLines = []; meshMats = [];
+  edgeLines = []; meshMats = []; lineMats = [];
 }
 
 function frameModel(){
@@ -934,60 +758,61 @@ function frameModel(){
   controls.update();
 }
 
+/* ========== 真实布线线框 ==========
+   直接取模型自身的三角边，不做角度过滤、不做共面合并，
+   显示的就是 GLB 里的真实拓扑，和建模软件里看到的三角布线一致。
+*/
 function buildEdges(root){
   edgeLines = [];
   meshMats  = [];
+  lineMats  = [];
 
-  const meshes = [];
-  root.traverse(o => { if (o.isMesh && o.geometry) meshes.push(o); });
-
-  const matSoft = new THREE.LineBasicMaterial({
-    color: 0x8fc0ff, transparent: true, opacity: 0.22, depthWrite: false
-  });
-  const matHard = new THREE.LineBasicMaterial({
-    color: 0xd6ecff, transparent: true, opacity: 0.9, depthWrite: false
-  });
-
-  let budget = 460000;
-
-  meshes.forEach(mesh => {
-    (Array.isArray(mesh.material) ? mesh.material : [mesh.material]).forEach(m => {
+  root.traverse(o => {
+    if (!o.isMesh || !o.geometry) return;
+    (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => {
       if (!m || !m.userData) return;
       if (!m.userData.__saved){
-        m.userData.__saved = { opacity: m.opacity, transparent: m.transparent, depthWrite: m.depthWrite };
+        m.userData.__saved = {
+          opacity: m.opacity,
+          transparent: m.transparent,
+          depthWrite: m.depthWrite,
+          colorWrite: m.colorWrite,
+          side: m.side
+        };
       }
       meshMats.push(m);
     });
+  });
 
-    const tris = triCount(mesh.geometry);
+  const matWire = new THREE.LineBasicMaterial({
+    color: 0xcfe4ff,
+    transparent: true,
+    opacity: 0.92,
+    depthWrite: false,
+    depthTest: true
+  });
+  lineMats.push(matWire);
 
-    if (tris <= 90000 && budget > 0){
-      const wf = new THREE.WireframeGeometry(mesh.geometry);
-      const cnt = wf.attributes.position ? wf.attributes.position.count / 2 : 0;
-      if (cnt && cnt <= budget){
-        budget -= cnt;
-        const ls = new THREE.LineSegments(wf, matSoft);
-        ls.visible = false;
-        ls.renderOrder = 1;
-        mesh.add(ls);
-        edgeLines.push(ls);
-      } else {
-        wf.dispose();
-      }
+  let budget = 1500000;
+
+  root.traverse(o => {
+    if (!o.isMesh || !o.geometry) return;
+    if (budget <= 0) return;
+    if (triCount(o.geometry) > 500000) return;
+
+    const wg = new THREE.WireframeGeometry(o.geometry);
+    const count = wg.attributes.position ? wg.attributes.position.count / 2 : 0;
+    if (!count || count > budget){
+      wg.dispose();
+      return;
     }
+    budget -= count;
 
-    const eg = new THREE.EdgesGeometry(mesh.geometry, 12);
-    const cnt2 = eg.attributes.position ? eg.attributes.position.count / 2 : 0;
-    if (cnt2 && cnt2 <= budget){
-      budget -= cnt2;
-      const lh = new THREE.LineSegments(eg, matHard);
-      lh.visible = false;
-      lh.renderOrder = 2;
-      mesh.add(lh);
-      edgeLines.push(lh);
-    } else {
-      eg.dispose();
-    }
+    const ls = new THREE.LineSegments(wg, matWire);
+    ls.visible = false;
+    ls.renderOrder = 3;
+    o.add(ls);
+    edgeLines.push(ls);
   });
 }
 
@@ -1068,14 +893,20 @@ window.mvWire = () => {
   meshMats.forEach(m => {
     const s = m.userData && m.userData.__saved;
     if (!s) return;
+
     if (edgeOn){
+      /* 线框模式：隐藏实体表面，只保留真实三角布线 */
       m.transparent = true;
-      m.opacity     = 0.07;
+      m.opacity     = 1;
       m.depthWrite  = false;
+      m.colorWrite  = false;
+      m.side        = THREE.FrontSide;
     } else {
       m.transparent = s.transparent;
       m.opacity     = s.opacity;
       m.depthWrite  = s.depthWrite;
+      m.colorWrite  = s.colorWrite;
+      m.side        = s.side;
     }
     m.needsUpdate = true;
   });
