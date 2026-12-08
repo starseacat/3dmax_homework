@@ -560,6 +560,30 @@ const WORKS = [
       { title: "沙发靠背和沙发脚完成", text: "靠背同样用方块起形，调整倾斜角度后贴合到座面上；沙发脚用圆柱或圆锥做四条，稍微向外张开一点更稳。最后整体检查一遍布线，需要保持硬度的地方补上支撑线，模型完成。", tip: "", images: [] }
     ],
     logs: []
+  },
+  {
+    id: "pavilion",
+    icon: "🏯",
+    title: "亭子",
+    model: "assets/model/pavilion.glb",
+    desc: "",
+    simple: true,
+    videos: [],
+    overview: "",
+    steps: [],
+    logs: []
+  },
+  {
+    id: "round-square",
+    icon: "🔳",
+    title: "外圆内方外方内圆",
+    model: "assets/model/round-square.glb",
+    desc: "",
+    simple: true,
+    videos: [],
+    overview: "",
+    steps: [],
+    logs: []
   }
 ];
 
@@ -783,23 +807,12 @@ function renderWork(w){
       </div>
     </div>` : '';
 
-  app.innerHTML = `
-    <div class="work">
-      <a class="back" href="#/">← 返回首页</a>
+  const overviewHtml = w.overview ? `<div class="overview"><strong>总体过程：</strong>${esc(w.overview)}</div>` : '';
+  const hintHtml = w.hint ? `<div class="work-hint">${esc(w.hint)}</div>` : '';
+  const stepsHtml = (w.steps && w.steps.length) ? steps : '';
+  const logsHtml = (w.logs && w.logs.length) ? `<h2 class="sec-emoji">🔧 学习过程与问题记录</h2>${logs}` : '';
 
-      <header class="work-head">
-        <h1 class="work-title">${esc(w.icon)} ${esc(w.title)}建模记录</h1>
-        <p class="work-sub">${esc(SITE.name)} · ${esc(SITE.studentId)} · 三维建模作业</p>
-      </header>
-
-      ${fileBlock}
-
-      <article class="panel">
-        <div class="overview"><strong>总体过程：</strong>${esc(w.overview)}</div>
-
-        ${w.hint ? `<div class="work-hint">${esc(w.hint)}</div>` : ''}
-
-        ${w.model ? `
+  const viewerHtml = w.model ? `
         <div class="viewer">
           <div class="mv-host" id="mv"></div>
           <div class="mv-bar">
@@ -808,15 +821,29 @@ function renderWork(w){
             <button data-mv="reset">复位</button>
           </div>
           <p class="mv-hint">拖动旋转 · 滚轮缩放</p>
-        </div>` : ''}
+        </div>` : '';
 
+  app.innerHTML = `
+    <div class="work">
+      <a class="back" href="#/">← 返回首页</a>
+
+      <header class="work-head">
+        <h1 class="work-title">${esc(w.icon)} ${esc(w.title)}${w.simple ? '' : '建模记录'}</h1>
+        ${w.simple ? '' : `<p class="work-sub">${esc(SITE.name)} · ${esc(SITE.studentId)} · 三维建模作业</p>`}
+      </header>
+
+      ${fileBlock}
+
+      <article class="panel">
+        ${overviewHtml}
+        ${hintHtml}
+        ${viewerHtml}
         ${videoBlock}
-
-        ${steps}
-        ${logs ? `<h2 class="sec-emoji">🔧 学习过程与问题记录</h2>${logs}` : ''}
+        ${stepsHtml}
+        ${logsHtml}
       </article>
 
-      <footer class="footer">${esc(SITE.footer)}</footer>
+      ${w.simple ? '' : `<footer class="footer">${esc(SITE.footer)}</footer>`}
     </div>`;
 
   if (w.model){
@@ -908,8 +935,6 @@ const wireMat = new THREE.LineBasicMaterial({
   depthTest: false
 });
 
-/* 导出 OBJ 时勾了“翻转 YZ-轴”，这里保持 false；
-   如果线框模型躺倒或方向不对，把这里改成 true */
 const OBJ_NEEDS_X_ROTATE = false;
 
 function triCount(geo){
@@ -1327,7 +1352,6 @@ window.mvWire = () => {
     if (!s) return;
 
     if (edgeOn){
-      /* 线框模式：实体完全不显示，只留线 */
       m.transparent = false;
       m.opacity     = 1;
       m.depthWrite  = false;
