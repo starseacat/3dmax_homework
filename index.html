@@ -935,7 +935,8 @@ const wireMat = new THREE.LineBasicMaterial({
   depthTest: false
 });
 
-const OBJ_NEEDS_X_ROTATE = false;
+/* OBJ 是 Max 的 Z 轴向上，需要旋转成 three.js 的 Y 轴向上 */
+const OBJ_NEEDS_X_ROTATE = true;
 
 function triCount(geo){
   if (!geo) return 0;
@@ -1272,6 +1273,9 @@ function init(url){
   if (!host || !url) return;
 
   const token = ++viewToken;
+
+  /* 每次进入详情页都重置线框状态 */
+  edgeOn = false;
 
   disposeAll();
   host.innerHTML = '';
